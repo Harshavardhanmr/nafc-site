@@ -9,14 +9,18 @@ function getPlayerRole(p) {
   const def = (Number(p.blocks) || 0) + (Number(p.interceptions) || 0) + (Number(p.clearances) || 0);
   const saves = Number(p.saves) || 0;
   const potm = Number(p.potmCount) || 0;
-  if (p.pos === "Goalkeeper") return saves >= 50 ? "First-Choice Keeper" : "Shot-Stopper";
-  if (p.pos === "Defender") return def >= 50 ? "Defensive Anchor" : "Center Back";
-  if (g >= 40 && a >= 30) return "Complete Attacker";
-  if (g >= 40) return "Primary Finisher";
+  if (p.pos === "Goalkeeper") return saves >= 50 ? "The Wall" : "Shot-Stopper";
+  if (p.pos === "Defender") {
+    if (def >= 50) return "Defensive Anchor";
+    if (g + a >= 10) return "Ball-Playing Defender";
+    return "Backline Enforcer";
+  }
+  if (g >= 40 && a >= 30) return "Complete Forward";
+  if (g >= 40) return "Clinical Finisher";
   if (a >= 30) return "Chief Playmaker";
-  if (p.pos === "Midfielder") return g >= 15 || a >= 15 ? "Box-to-Box" : "Midfield Regular";
+  if (p.pos === "Midfielder") return g >= 15 || a >= 15 ? "Box-to-Box" : "Engine Room";
   if (potm >= 2) return "Big-Game Player";
-  return p.pos || "Squad Member";
+  return p.pos || "Matchday Regular";
 }
 
 function getPlayerPersonalInsights(p, played, club) {
@@ -90,93 +94,159 @@ function formatMonth(ym) {
   return isNaN(d.getTime()) ? ym : d.toLocaleString("en-US", { month: "long" }).toUpperCase();
 }
 
-// Generate a pro-grade 1080x1920 PNG poster for Instagram Stories & WhatsApp Status
-async function generateWrappedPoster({ mode, club, player, personalBest }) {
+function getPosterMilestones(p) {
+  if (!p) return [];
+  const badges = [];
+  const g = Number(p.goals) || 0;
+  const a = Number(p.assists) || 0;
+  const apps = Number(p.appearances) || 0;
+  const def = (Number(p.blocks) || 0) + (Number(p.interceptions) || 0) + (Number(p.clearances) || 0);
+  const saves = Number(p.saves) || 0;
+  if (g >= 100) badges.push("100+ GOALS");
+  else if (g >= 50) badges.push("50+ GOALS");
+  if (a >= 50) badges.push("50+ ASSISTS");
+  if (apps >= 100) badges.push("100+ APPS");
+  else if (apps >= 50) badges.push("50+ APPS");
+  if (def >= 100) badges.push("100+ DEF");
+  if (saves >= 100) badges.push("100+ SAVES");
+  return badges.slice(0, 3);
+}
+
+// Generate a Royal Black & Champagne Gold 1080x1920 PNG poster (cohesive Club + Personal series)
+async function generateWrappedPoster({ mode, club, player, personalBest, heroURL, playerOvr = 0 }) {
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch (e) {}
   }
 
+  const GOLD = "#d4af37";
+  const GOLD_LIGHT = "#f5df98";
+  const VOLT = "#84cc16";
+  const isElite = mode === "player" && Number(playerOvr) >= 90;
   const W = 1080, H = 1920;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // 1. Rich Obsidian → Crimson → Warm Amber Background
+  // 1. Deep Obsidian Royal Background
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#190308");
-  bgGrad.addColorStop(0.42, "#09090d");
-  bgGrad.addColorStop(1, "#180d03");
+  bgGrad.addColorStop(0, "#0b0a08");
+  bgGrad.addColorStop(0.5, "#070709");
+  bgGrad.addColorStop(1, "#0d0b06");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Subtle Editorial Diagonal Stripes (Nike / Matchday Poster texture)
+  // Subtle champagne gold diagonal texture
   ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,0.025)";
-  ctx.lineWidth = 2;
-  for (let x = -H; x < W + H; x += 64) {
+  ctx.strokeStyle = isElite ? "rgba(212,175,55,0.055)" : "rgba(212,175,55,0.03)";
+  ctx.lineWidth = isElite ? 2 : 1.5;
+  for (let x = -H; x < W + H; x += 72) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x + H * 0.55, H);
+    ctx.lineTo(x + H * 0.52, H);
     ctx.stroke();
   }
   ctx.restore();
 
-  // 3. Dramatic Ambient Spotlights
-  const g1 = ctx.createRadialGradient(W * 0.5, 420, 40, W * 0.5, 420, 620);
-  g1.addColorStop(0, "rgba(232,0,45,0.36)");
-  g1.addColorStop(0.6, "rgba(232,0,45,0.08)");
-  g1.addColorStop(1, "rgba(232,0,45,0)");
-  ctx.fillStyle = g1;
+  // Warm luxury radial spotlight
+  const glow = ctx.createRadialGradient(W * 0.5, 920, 40, W * 0.5, 920, 760);
+  glow.addColorStop(0, isElite ? "rgba(212,175,55,0.20)" : "rgba(212,175,55,0.12)");
+  glow.addColorStop(1, "rgba(212,175,55,0)");
+  ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  const g2 = ctx.createRadialGradient(W * 0.85, H * 0.88, 30, W * 0.85, H * 0.88, 560);
-  g2.addColorStop(0, "rgba(245,158,11,0.24)");
-  g2.addColorStop(1, "rgba(245,158,11,0)");
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, W, H);
+  // 2. Full-bleed Hero Photo (Player DP in personal mode, Team Huddle in club mode)
+  const heroSrc = mode === "player" && player?.photoURL ? player.photoURL : (heroURL || "/huddle.jpg");
+  let hasHero = false;
+  if (heroSrc) {
+    hasHero = await new Promise(resolve => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = () => {
+        try {
+          const heroH = mode === "player" ? 860 : 720;
+          const boxW = W - 112;
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(56, 72, boxW, heroH, [44, 44, 0, 0]);
+          ctx.clip();
 
-  // 4. Oversized Ghosted "2026" Watermark
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(255,255,255,0.032)";
-  ctx.font = "700 420px 'Bebas Neue', Impact, sans-serif";
-  ctx.fillText("2026", W / 2, 1080);
-  ctx.restore();
+          const imgAspect = im.width / im.height;
+          let dw = boxW, dh = heroH;
+          if (imgAspect > boxW / heroH) dw = dh * imgAspect;
+          else dh = dw / imgAspect;
+          ctx.drawImage(im, W / 2 - dw / 2, 72 + (heroH - dh) * (mode === "player" ? 0.25 : 0.45), dw, dh);
 
-  // 5. Outer Frosted Editorial Frame + Top Gradient Bar
-  ctx.strokeStyle = "rgba(255,255,255,0.16)";
-  ctx.lineWidth = 3;
+          // Dramatic luxury dark obsidian vignette fade
+          const fade = ctx.createLinearGradient(0, 72, 0, 72 + heroH);
+          fade.addColorStop(0, "rgba(7,7,9,0.68)");
+          fade.addColorStop(0.28, "rgba(7,7,9,0.18)");
+          fade.addColorStop(0.55, "rgba(7,7,9,0.16)");
+          fade.addColorStop(0.84, "rgba(7,7,9,0.9)");
+          fade.addColorStop(1, "rgba(7,7,9,1)");
+          ctx.fillStyle = fade;
+          ctx.fillRect(56, 72, boxW, heroH);
+          ctx.restore();
+          resolve(true);
+        } catch (e) {
+          resolve(false);
+        }
+      };
+      im.onerror = () => resolve(false);
+      im.src = heroSrc;
+    });
+  }
+
+  // 3. Outer Royal Frame & Top Champagne Gold Accent (+ double collector's hairline for 90+ Club)
+  ctx.strokeStyle = isElite ? GOLD : "rgba(212,175,55,0.28)";
+  ctx.lineWidth = isElite ? 3.5 : 2.5;
   ctx.beginPath();
-  ctx.roundRect(56, 72, W - 112, H - 144, 48);
+  ctx.roundRect(56, 72, W - 112, H - 144, 44);
   ctx.stroke();
 
-  const topGrad = ctx.createLinearGradient(120, 0, W - 120, 0);
-  topGrad.addColorStop(0, "#E8002D");
-  topGrad.addColorStop(0.5, "#ff4d6d");
-  topGrad.addColorStop(1, "#f59e0b");
-  ctx.fillStyle = topGrad;
-  ctx.beginPath();
-  ctx.roundRect(140, 72, W - 280, 8, 4);
-  ctx.fill();
+  if (isElite) {
+    ctx.strokeStyle = "rgba(245,223,152,0.32)";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.roundRect(70, 86, W - 140, H - 172, 34);
+    ctx.stroke();
+  }
 
-  // 6. Circular-clipped Club Crest (eliminates black square box around logo!)
+  const topGrad = ctx.createLinearGradient(160, 0, W - 160, 0);
+  topGrad.addColorStop(0, "rgba(212,175,55,0)");
+  topGrad.addColorStop(0.5, GOLD_LIGHT);
+  topGrad.addColorStop(1, "rgba(212,175,55,0)");
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(160, 72, W - 320, 4);
+
+  // 4. Vertical Editorial Side-Rail Typography (Left Edge)
+  ctx.save();
+  ctx.translate(96, 1365);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = "rgba(245,223,152,0.58)";
+  ctx.font = "700 20px 'DM Sans', sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("NAFC  ·  BENGALURU  ·  2026 EDITION", 0, 0);
+  ctx.restore();
+
+  // 5. Circular Crest & Brand Lockup
   await new Promise(resolve => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      const lr = 58, lx = W / 2, ly = 190;
+      const lr = hasHero ? 44 : 60;
+      const lx = hasHero ? 148 : W / 2;
+      const ly = hasHero ? 160 : 190;
       ctx.save();
       ctx.beginPath();
       ctx.arc(lx, ly, lr, 0, Math.PI * 2);
-      ctx.closePath();
       ctx.clip();
       ctx.drawImage(img, lx - lr, ly - lr, lr * 2, lr * 2);
       ctx.restore();
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.strokeStyle = GOLD;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(lx, ly, lr + 2, 0, Math.PI * 2);
+      ctx.arc(lx, ly, lr + 3, 0, Math.PI * 2);
       ctx.stroke();
       resolve();
     };
@@ -184,265 +254,247 @@ async function generateWrappedPoster({ mode, club, player, personalBest }) {
     img.src = LOGO;
   });
 
+  if (hasHero) {
+    ctx.save();
+    ctx.textAlign = "right";
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 40px 'Bebas Neue', sans-serif";
+    ctx.fillText("2026 WRAPPED", W - 108, 158);
+    if (isElite) {
+      const tagText = `90+ CLUB  ·  ${playerOvr} OVR`;
+      ctx.font = "700 20px 'DM Sans', sans-serif";
+      const tw = ctx.measureText(tagText).width + 36;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(7,7,9,0.82)";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.roundRect(W - 108 - tw, 170, tw, 36, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = GOLD_LIGHT;
+      ctx.fillText(tagText, W - 126, 195);
+    } else {
+      ctx.fillStyle = GOLD_LIGHT;
+      ctx.font = "700 21px 'DM Sans', sans-serif";
+      ctx.fillText(mode === "player" ? "PLAYER EDITION" : "CLUB EDITION", W - 108, 190);
+    }
+    ctx.restore();
+  }
   ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(255,255,255,0.62)";
-  ctx.font = "600 24px 'Bebas Neue', sans-serif";
-  ctx.fillText("BENGALURU  ·  EST. 2025", W / 2, 286);
 
-  ctx.fillStyle = "#E8002D";
-  ctx.font = "700 38px 'Bebas Neue', sans-serif";
-  ctx.fillText("NAFC  ·  2026 WRAPPED", W / 2, 336);
-
-  const drawTile = (x, y, w, h, label, value, color = "#ffffff") => {
-    const tileGrad = ctx.createLinearGradient(x, y, x, y + h);
-    tileGrad.addColorStop(0, "rgba(255,255,255,0.11)");
-    tileGrad.addColorStop(1, "rgba(255,255,255,0.03)");
-    ctx.fillStyle = tileGrad;
-    ctx.strokeStyle = "rgba(255,255,255,0.16)";
-    ctx.lineWidth = 2;
+  // Minimal Royal Black + Gold Stat Tile (stark white number, crisp DM Sans label)
+  const drawTile = (x, y, w, h, label, value) => {
+    ctx.fillStyle = "rgba(255,255,255,0.045)";
+    ctx.strokeStyle = "rgba(212,175,55,0.3)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 26);
+    ctx.roundRect(x, y, w, h, 22);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(x + 36, y, w - 72, 5, 3);
-    ctx.fill();
+    // Subtle top gold accent hairline
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x + 48, y, w - 96, 3);
 
-    ctx.fillStyle = color;
-    ctx.font = "700 96px 'Bebas Neue', Impact, sans-serif";
-    ctx.fillText(String(value), x + w / 2, y + h / 2 + 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 106px 'Bebas Neue', Impact, sans-serif";
+    ctx.fillText(String(value), x + w / 2, y + h / 2 + 16);
 
-    ctx.fillStyle = "rgba(255,255,255,0.68)";
-    ctx.font = "600 28px 'Bebas Neue', sans-serif";
+    ctx.fillStyle = GOLD_LIGHT;
+    ctx.font = "700 24px 'DM Sans', sans-serif";
     ctx.fillText(label, x + w / 2, y + h - 30);
   };
 
   if (mode === "player" && player) {
     const def = (Number(player.blocks) || 0) + (Number(player.interceptions) || 0) + (Number(player.clearances) || 0);
     const role = getPlayerRole(player);
+    const milestones = getPosterMilestones(player);
+    const hasMilestones = milestones.length > 0;
 
-    // Full-bleed EA FC / Nike MOTM hero photo fading into dark obsidian bottom
-    let hasHeroPhoto = false;
-    if (player.photoURL) {
-      hasHeroPhoto = await new Promise(resolve => {
-        const dp = new Image();
-        dp.crossOrigin = "anonymous";
-        dp.onload = () => {
-          try {
-            const heroH = 880;
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(56, 72, W - 112, heroH, [48, 48, 0, 0]);
-            ctx.clip();
+    const nameY = hasHero ? 872 : 440;
+    const pillY = hasHero ? 906 : 476;
+    const badgeY = hasHero ? 976 : 546;
+    const gridY = hasHero ? (hasMilestones ? 1034 : 1004) : (hasMilestones ? 610 : 580);
+    const bestY = hasHero ? (hasMilestones ? 1506 : 1484) : (hasMilestones ? 1110 : 1080);
 
-            const imgAspect = dp.width / dp.height;
-            const boxW = W - 112;
-            let dw = boxW, dh = heroH;
-            if (imgAspect > boxW / heroH) dw = dh * imgAspect;
-            else dh = dw / imgAspect;
-            ctx.drawImage(dp, W / 2 - dw / 2, 72 + (heroH - dh) * 0.28, dw, dh);
-
-            // Dramatic gradient fade into obsidian card bottom + subtle red top rim tint
-            const fade = ctx.createLinearGradient(0, 72, 0, 72 + heroH);
-            fade.addColorStop(0, "rgba(18,4,8,0.42)");
-            fade.addColorStop(0.48, "rgba(9,9,13,0.18)");
-            fade.addColorStop(0.84, "rgba(9,9,13,0.88)");
-            fade.addColorStop(1, "rgba(9,9,13,1)");
-            ctx.fillStyle = fade;
-            ctx.fillRect(56, 72, boxW, heroH);
-            ctx.restore();
-
-            // Re-draw circular crest neatly on top-left corner of hero photo
-            resolve(true);
-          } catch (e) {
-            resolve(false);
-          }
-        };
-        dp.onerror = () => resolve(false);
-        dp.src = player.photoURL;
-      });
+    // Name + clean jersey tag (brushed champagne gold gradient for 90+ Club)
+    const displayName = String(player.name || "").toUpperCase();
+    if (isElite) {
+      const nameGrad = ctx.createLinearGradient(W / 2 - 320, nameY - 110, W / 2 + 320, nameY);
+      nameGrad.addColorStop(0, "#fff8e1");
+      nameGrad.addColorStop(0.5, GOLD_LIGHT);
+      nameGrad.addColorStop(1, GOLD);
+      ctx.fillStyle = nameGrad;
+    } else {
+      ctx.fillStyle = "#ffffff";
     }
+    ctx.font = "700 128px 'Bebas Neue', Impact, sans-serif";
+    ctx.fillText(player.jersey ? `${displayName}  #${player.jersey}` : displayName, W / 2, nameY);
 
-    // Re-draw clean top bar & brand lockup over hero photo
-    ctx.fillStyle = topGrad;
-    ctx.beginPath();
-    ctx.roundRect(140, 72, W - 280, 8, 4);
-    ctx.fill();
-
-    if (hasHeroPhoto) {
-      // Top-left crest + brand pill
-      await new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          const lr = 44, lx = 148, ly = 160;
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(lx, ly, lr, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.drawImage(img, lx - lr, ly - lr, lr * 2, lr * 2);
-          ctx.restore();
-          ctx.strokeStyle = "rgba(255,255,255,0.45)";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(lx, ly, lr + 2, 0, Math.PI * 2);
-          ctx.stroke();
-          resolve();
-        };
-        img.onerror = resolve;
-        img.src = LOGO;
-      });
-
-      ctx.textAlign = "right";
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.font = "700 32px 'Bebas Neue', sans-serif";
-      ctx.fillText("2026 WRAPPED", W - 110, 158);
-      ctx.fillStyle = "#E8002D";
-      ctx.font = "700 24px 'Bebas Neue', sans-serif";
-      ctx.fillText("NAFC · BENGALURU", W - 110, 188);
-      ctx.textAlign = "center";
-    }
-
-    // Oversized Ghosted #JERSEY behind player name
-    if (player.jersey) {
-      ctx.save();
-      ctx.fillStyle = "rgba(232,0,45,0.16)";
-      ctx.font = "700 220px 'Bebas Neue', Impact, sans-serif";
-      ctx.fillText(`#${player.jersey}`, W / 2, hasHeroPhoto ? 860 : 540);
-      ctx.restore();
-    }
-
-    const nameY = hasHeroPhoto ? 885 : 640;
-    const pillY = hasHeroPhoto ? 918 : 676;
-    const gridY = hasHeroPhoto ? 1020 : 790;
-    const bestY = hasHeroPhoto ? 1500 : 1290;
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 132px 'Bebas Neue', Impact, sans-serif";
-    ctx.fillText(String(player.name || "").toUpperCase(), W / 2, nameY);
-
-    // Role Ribbon Pill
+    // Royal Gold Role Pill
     const roleLabel = `${player.pos.toUpperCase()}  ·  ${role.toUpperCase()}`;
-    ctx.font = "700 30px 'Bebas Neue', sans-serif";
-    const pillW = Math.min(760, Math.max(360, ctx.measureText(roleLabel).width + 72));
-    ctx.fillStyle = "rgba(232,0,45,0.22)";
-    ctx.strokeStyle = "rgba(232,0,45,0.75)";
+    ctx.font = "700 24px 'DM Sans', sans-serif";
+    const pillW = Math.min(820, Math.max(400, ctx.measureText(roleLabel).width + 78));
+    ctx.fillStyle = "rgba(7,7,9,0.78)";
+    ctx.strokeStyle = isElite ? GOLD : "rgba(212,175,55,0.72)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(W / 2 - pillW / 2, pillY, pillW, 56, 28);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#ffd6de";
-    ctx.fillText(roleLabel, W / 2, pillY + 38);
+    ctx.fillStyle = GOLD_LIGHT;
+    ctx.fillText(roleLabel, W / 2, pillY + 37);
 
-    const tileW = 428, tileH = 208, gap = 32;
-    const startX = (W - (tileW * 2 + gap)) / 2;
+    // Minimal Monochrome Gold Major Milestones Row (max 3 pills, only 50/100 club)
+    if (hasMilestones) {
+      ctx.font = "700 19px 'DM Sans', sans-serif";
+      const mGap = 14;
+      const mWidths = milestones.map(lbl => ctx.measureText(lbl).width + 40);
+      const totalMW = mWidths.reduce((s, w) => s + w, 0) + mGap * (milestones.length - 1);
+      let curX = W / 2 - totalMW / 2;
+      milestones.forEach((lbl, idx) => {
+        const mw = mWidths[idx];
+        ctx.fillStyle = "rgba(212,175,55,0.12)";
+        ctx.strokeStyle = "rgba(212,175,55,0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(curX, badgeY, mw, 38, 19);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = GOLD_LIGHT;
+        ctx.fillText(lbl, curX + mw / 2, badgeY + 26);
+        curX += mw + mGap;
+      });
+    }
+
+    const tileW = 416, tileH = 206, gap = 30;
+    const startX = (W - (tileW * 2 + gap)) / 2 + 12;
 
     if (player.pos === "Goalkeeper") {
-      drawTile(startX, gridY, tileW, tileH, "SAVES", player.saves || 0, "#38bdf8");
-      drawTile(startX + tileW + gap, gridY, tileW, tileH, "CLEAN SHEETS", player.cleanSheets || 0, "#4ade80");
-      drawTile(startX, gridY + tileH + gap, tileW, tileH, "APPEARANCES", player.appearances || 0, "#ffffff");
-      drawTile(startX + tileW + gap, gridY + tileH + gap, tileW, tileH, "POTM AWARDS", player.potmCount || 0, "#fbbf24");
+      drawTile(startX, gridY, tileW, tileH, "SAVES", player.saves || 0);
+      drawTile(startX + tileW + gap, gridY, tileW, tileH, "CLEAN SHEETS", player.cleanSheets || 0);
+      drawTile(startX, gridY + tileH + gap, tileW, tileH, "APPEARANCES", player.appearances || 0);
+      drawTile(startX + tileW + gap, gridY + tileH + gap, tileW, tileH, "POTM AWARDS", player.potmCount || 0);
     } else {
-      drawTile(startX, gridY, tileW, tileH, "GOALS", player.goals || 0, "#fb7185");
-      drawTile(startX + tileW + gap, gridY, tileW, tileH, "ASSISTS", player.assists || 0, "#fbbf24");
-      drawTile(startX, gridY + tileH + gap, tileW, tileH, "APPEARANCES", player.appearances || 0, "#38bdf8");
-      drawTile(startX + tileW + gap, gridY + tileH + gap, tileW, tileH, def >= 20 ? "DEF ACTIONS" : "POTM AWARDS", def >= 20 ? def : (player.potmCount || 0), "#4ade80");
+      drawTile(startX, gridY, tileW, tileH, "GOALS", player.goals || 0);
+      drawTile(startX + tileW + gap, gridY, tileW, tileH, "ASSISTS", player.assists || 0);
+      drawTile(startX, gridY + tileH + gap, tileW, tileH, "APPEARANCES", player.appearances || 0);
+      drawTile(startX + tileW + gap, gridY + tileH + gap, tileW, tileH, def >= 20 ? "DEF ACTIONS" : "POTM AWARDS", def >= 20 ? def : (player.potmCount || 0));
     }
 
     if (personalBest) {
-      ctx.fillStyle = "rgba(245,158,11,0.10)";
-      ctx.strokeStyle = "rgba(245,158,11,0.48)";
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = "rgba(212,175,55,0.06)";
+      ctx.strokeStyle = "rgba(212,175,55,0.4)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(startX, bestY, tileW * 2 + gap, 186, 26);
+      ctx.roundRect(startX, bestY, tileW * 2 + gap, 180, 22);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "700 28px 'Bebas Neue', sans-serif";
-      ctx.fillText("BEST PERFORMANCE", W / 2, bestY + 56);
+      ctx.fillStyle = GOLD_LIGHT;
+      ctx.font = "700 23px 'DM Sans', sans-serif";
+      ctx.fillText("SIGNATURE MATCH  ·  2026", W / 2 + 12, bestY + 50);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 44px 'DM Sans', sans-serif";
-      ctx.fillText(`vs ${personalBest.opponent} (${personalBest.score})`, W / 2, bestY + 114);
+      ctx.font = "700 46px 'DM Sans', sans-serif";
+      ctx.fillText(`vs ${personalBest.opponent} (${personalBest.score})`, W / 2 + 12, bestY + 110);
 
       const parts = [];
       if (personalBest.g > 0) parts.push(`${personalBest.g}G`);
       if (personalBest.a > 0) parts.push(`${personalBest.a}A`);
-      if (personalBest.def > 0) parts.push(`${personalBest.def} Def`);
+      if (personalBest.def > 0) parts.push(`${personalBest.def} DEF`);
       if (personalBest.isPotm) parts.push("PLAYER OF THE MATCH");
-      ctx.fillStyle = "rgba(255,255,255,0.78)";
-      ctx.font = "600 28px 'DM Sans', sans-serif";
-      ctx.fillText(parts.join("  ·  ") || `${personalBest.date}`, W / 2, bestY + 158);
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.font = "700 26px 'DM Sans', sans-serif";
+      ctx.fillText(parts.join("  ·  ") || `${personalBest.date}`, W / 2 + 12, bestY + 154);
     }
   } else {
+    // Cohesive Royal Club Poster with Huddle Hero
+    const recY = hasHero ? 742 : 420;
+    const tileW = 416, tileH = 192, gap = 30;
+    const startX = (W - (tileW * 2 + gap)) / 2 + 12;
+
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 124px 'Bebas Neue', Impact, sans-serif";
-    ctx.fillText(`${club.wins}W – ${club.draws}D – ${club.losses}L`, W / 2, 515);
+    ctx.fillText(`${club.wins}W – ${club.draws}D – ${club.losses}L`, W / 2 + 12, recY);
 
-    ctx.fillStyle = "rgba(255,255,255,0.72)";
-    ctx.font = "600 38px 'DM Sans', sans-serif";
-    ctx.fillText(`${club.total} Matches  ·  ${club.winPct}% Win Rate`, W / 2, 578);
+    ctx.fillStyle = GOLD_LIGHT;
+    ctx.font = "600 32px 'Bebas Neue', sans-serif";
+    ctx.fillText(`${club.total} MATCHES  ·  ${club.winPct}% WIN RATE`, W / 2 + 12, recY + 52);
 
-    // Segmented W / D / L Bar (Strava / Spotify style)
-    const barW = 888, barH = 22, barX = (W - barW) / 2, barY = 622;
+    // Subtle Royal Segmented W / D / L Bar
+    const barW = tileW * 2 + gap, barH = 10, barY = recY + 80;
     const totalM = Math.max(1, club.wins + club.draws + club.losses);
     const wW = (club.wins / totalM) * barW;
     const dW = (club.draws / totalM) * barW;
     const lW = Math.max(0, barW - wW - dW);
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(barX, barY, barW, barH, 11);
+    ctx.roundRect(startX, barY, barW, barH, 5);
     ctx.clip();
-    ctx.fillStyle = "#22c55e"; ctx.fillRect(barX, barY, wW, barH);
-    ctx.fillStyle = "#f59e0b"; ctx.fillRect(barX + wW, barY, dW, barH);
-    ctx.fillStyle = "#E8002D"; ctx.fillRect(barX + wW + dW, barY, lW, barH);
+    ctx.fillStyle = GOLD; ctx.fillRect(startX, barY, wW, barH);
+    ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(startX + wW, barY, dW, barH);
+    ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fillRect(startX + wW + dW, barY, lW, barH);
     ctx.restore();
 
-    const tileW = 428, tileH = 205, gap = 32;
-    const startX = (W - (tileW * 2 + gap)) / 2;
-    drawTile(startX, 696, tileW, tileH, "GOALS SCORED", club.gf, "#4ade80");
-    drawTile(startX + tileW + gap, 696, tileW, tileH, "GOALS CONCEDED", club.ga, "#fb7185");
-    drawTile(startX, 696 + tileH + gap, tileW, tileH, "WIN STREAK", club.maxWinStreak, "#38bdf8");
-    drawTile(startX + tileW + gap, 696 + tileH + gap, tileW, tileH, "CLEAN SHEETS", club.cleanSheets, "#fbbf24");
+    const gridY = barY + 42;
+    drawTile(startX, gridY, tileW, tileH, "GOALS SCORED", club.gf);
+    drawTile(startX + tileW + gap, gridY, tileW, tileH, "GOALS CONCEDED", club.ga);
+    drawTile(startX, gridY + tileH + gap, tileW, tileH, "WIN STREAK", club.maxWinStreak);
+    drawTile(startX + tileW + gap, gridY + tileH + gap, tileW, tileH, "CLEAN SHEETS", club.cleanSheets);
 
     const rows = [
-      club.topScorers[0] && ["TOP SCORER", `${club.topScorers[0].name} (${club.topScorers[0].goals || 0}G)`],
-      club.topAssisters[0] && ["TOP ASSISTS", `${club.topAssisters[0].name} (${club.topAssisters[0].assists || 0}A)`],
-      club.topApps[0] && ["MOST APPS", `${club.topApps[0].name} (${club.topApps[0].appearances || 0}M)`],
+      club.topScorers[0] && ["TOP SCORER", `${club.topScorers[0].name}  (${club.topScorers[0].goals || 0}G)`],
+      club.topAssisters[0] && ["TOP ASSISTS", `${club.topAssisters[0].name}  (${club.topAssisters[0].assists || 0}A)`],
+      club.topApps[0] && ["MOST APPS", `${club.topApps[0].name}  (${club.topApps[0].appearances || 0}M)`],
       club.biggestWin && ["BIGGEST WIN", `${club.biggestWin.nafcScore}–${club.biggestWin.opponentScore} vs ${club.biggestWin.opponent}`]
     ].filter(Boolean);
 
     rows.forEach(([k, v], i) => {
-      const y = 1202 + i * 96;
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      const y = gridY + tileH * 2 + gap * 2 + 24 + i * 86;
+      ctx.fillStyle = "rgba(255,255,255,0.035)";
+      ctx.strokeStyle = "rgba(212,175,55,0.2)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(startX, y, tileW * 2 + gap, 78, 18);
+      ctx.roundRect(startX, y, barW, 70, 14);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = "left";
-      ctx.fillStyle = "rgba(255,255,255,0.6)";
-      ctx.font = "700 28px 'Bebas Neue', sans-serif";
-      ctx.fillText(k, startX + 28, y + 49);
+      ctx.fillStyle = GOLD_LIGHT;
+      ctx.font = "700 21px 'DM Sans', sans-serif";
+      ctx.fillText(k, startX + 26, y + 43);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 32px 'DM Sans', sans-serif";
-      ctx.fillText(v, startX + tileW * 2 + gap - 28, y + 48);
+      ctx.font = "700 30px 'DM Sans', sans-serif";
+      ctx.fillText(v, startX + barW - 26, y + 45);
     });
     ctx.textAlign = "center";
   }
 
-  // Footer
-  ctx.fillStyle = "rgba(255,255,255,0.45)";
-  ctx.font = "600 30px 'Bebas Neue', sans-serif";
-  ctx.fillText("@NAFC.BLR  ·  BENGALURU  ·  2026", W / 2, H - 150);
+  // 6. Subtle 2027 Volt Teaser Footer Strip
+  const footGrad = ctx.createLinearGradient(160, 0, W - 160, 0);
+  footGrad.addColorStop(0, GOLD);
+  footGrad.addColorStop(0.5, "rgba(255,255,255,0.25)");
+  footGrad.addColorStop(1, VOLT);
+  ctx.fillStyle = footGrad;
+  ctx.fillRect(180, H - 176, W - 360, 3);
+
+  ctx.font = "700 24px 'DM Sans', sans-serif";
+  const footPrefix = "@NAFC.BLR  ·  2026 ARCHIVE  ·  ";
+  const footSuffix = "NEXT: 2027";
+  const totalFootW = ctx.measureText(footPrefix).width + ctx.measureText(footSuffix).width;
+  const footStartX = W / 2 - totalFootW / 2;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  ctx.fillText(footPrefix, footStartX, H - 128);
+  ctx.fillStyle = VOLT;
+  ctx.fillText(footSuffix, footStartX + ctx.measureText(footPrefix).width, H - 128);
+  ctx.textAlign = "center";
 
   return new Promise(resolve => canvas.toBlob(blob => resolve(blob), "image/png"));
 }
@@ -455,10 +507,11 @@ const glassTile = {
   borderRadius: 12
 };
 
-export default function Wrapped2026({ plrs = [], played = [], onClose }) {
+export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle.jpg", getPlayerOvr, onClose }) {
   const [mode, setMode] = useState("club");
   const [selectedPlayerId, setSelectedPlayerId] = useState(plrs[0]?.id || "");
   const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareMsg, setShareMsg] = useState("");
 
@@ -797,11 +850,19 @@ export default function Wrapped2026({ plrs = [], played = [], onClose }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [slides.length, onClose]);
 
+  const SLIDE_DURATION = 5500;
+  useEffect(() => {
+    if (paused || sharing || !slide || slide.isSummary || safeIdx >= slides.length - 1) return;
+    const timer = setTimeout(() => setSlideIdx(i => Math.min(slides.length - 1, i + 1)), SLIDE_DURATION);
+    return () => clearTimeout(timer);
+  }, [safeIdx, paused, sharing, slide, slides.length]);
+
   const handleShareImage = async () => {
     setSharing(true);
     setShareMsg("");
     try {
-      const blob = await generateWrappedPoster({ mode, club, player: selectedPlayer, personalBest });
+      const playerOvr = mode === "player" && selectedPlayer && typeof getPlayerOvr === "function" ? getPlayerOvr(selectedPlayer) : 0;
+      const blob = await generateWrappedPoster({ mode, club, player: selectedPlayer, personalBest, heroURL, playerOvr });
       if (!blob) throw new Error("Failed to generate image");
       const filename = mode === "player" && selectedPlayer
         ? `NAFC-2026-${selectedPlayer.name.replace(/\s+/g, "-")}.png`
@@ -855,7 +916,22 @@ export default function Wrapped2026({ plrs = [], played = [], onClose }) {
       }}>✕</button>
 
       {/* Clean Dark Frosted Glass Story Card (real site/huddle photo shows subtly through!) */}
+      <style>{`
+        @keyframes wrappedRise {
+          0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes wrappedFill {
+          from { width: 0%; }
+          to { width: 100%; }
+        }
+        .w-anim { opacity: 0; animation: wrappedRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      `}</style>
       <div
+        onPointerDown={() => setPaused(true)}
+        onPointerUp={() => setPaused(false)}
+        onPointerLeave={() => setPaused(false)}
+        onPointerCancel={() => setPaused(false)}
         onClick={e => {
           const rect = e.currentTarget.getBoundingClientRect();
           if (e.clientX - rect.left < rect.width * 0.3) setSlideIdx(i => Math.max(0, i - 1));
@@ -885,37 +961,50 @@ export default function Wrapped2026({ plrs = [], played = [], onClose }) {
         {/* Subtle top accent line */}
         <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:`linear-gradient(90deg, transparent, ${slide.accent}, transparent)`, opacity:0.85, pointerEvents:"none" }} />
 
-        {/* Segmented Progress Bar */}
+        {/* Segmented Auto-Advance Progress Bar */}
         <div style={{ display:"flex", gap:3, position:"relative", zIndex:2 }}>
           {slides.map((_, i) => (
             <div key={i} style={{ flex:1, height:2.5, borderRadius:2, background:"rgba(255,255,255,0.18)", overflow:"hidden" }}>
-              <div style={{ width: i <= safeIdx ? "100%" : "0%", height:"100%", background: i <= safeIdx ? "#fff" : "transparent", transition:"width 0.25s ease" }} />
+              {i < safeIdx ? (
+                <div style={{ width:"100%", height:"100%", background:"#fff" }} />
+              ) : i === safeIdx ? (
+                <div
+                  key={`${mode}-${safeIdx}`}
+                  style={{
+                    height:"100%",
+                    background:"#fff",
+                    width: (slide.isSummary || safeIdx >= slides.length - 1) ? "100%" : undefined,
+                    animation: (slide.isSummary || safeIdx >= slides.length - 1) ? "none" : `wrappedFill ${SLIDE_DURATION}ms linear forwards`,
+                    animationPlayState: (paused || sharing) ? "paused" : "running"
+                  }}
+                />
+              ) : null}
             </div>
           ))}
         </div>
 
         {/* Center Content */}
-        <div style={{ textAlign:"center", margin:"auto 0", position:"relative", zIndex:2 }}>
-          <img src={LOGO} alt="NAFC" style={{ width:46, marginBottom:10 }} />
-          <div className="bebas" style={{ fontSize:12, letterSpacing:3.5, color: slide.accent, marginBottom:8 }}>{slide.tag}</div>
+        <div key={`${mode}-${safeIdx}`} style={{ textAlign:"center", margin:"auto 0", position:"relative", zIndex:2 }}>
+          <img className="w-anim" src={LOGO} alt="NAFC" style={{ width:46, marginBottom:10, borderRadius:"50%", objectFit:"cover", animationDelay:"0ms" }} />
+          <div className="bebas w-anim" style={{ fontSize:12, letterSpacing:3.5, color: slide.accent, marginBottom:8, animationDelay:"60ms" }}>{slide.tag}</div>
 
           {slide.player && slide.player.photoURL && (
-            <div style={{ width:88, height:88, borderRadius:"50%", margin:"0 auto 10px", border:`2px solid ${slide.accent}`, overflow:"hidden" }}>
+            <div className="w-anim" style={{ width:88, height:88, borderRadius:"50%", margin:"0 auto 10px", border:`2px solid ${slide.accent}`, overflow:"hidden", animationDelay:"110ms" }}>
               <img src={slide.player.photoURL} alt={slide.player.name} style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition:"center 30%" }} />
             </div>
           )}
 
-          <div className="bebas" style={{ fontSize: slide.big.length > 14 ? 34 : 46, color:"#fff", lineHeight:0.95, letterSpacing:2, marginBottom:10 }}>
+          <div className="bebas w-anim" style={{ fontSize: slide.big.length > 14 ? 34 : 46, color:"#fff", lineHeight:0.95, letterSpacing:2, marginBottom:10, animationDelay:"150ms" }}>
             {slide.big}
           </div>
           {slide.sub && (
-            <div style={{ fontSize:13.5, color:"rgba(255,255,255,0.8)", lineHeight:1.45, maxWidth:300, margin:"0 auto" }}>
+            <div className="w-anim" style={{ fontSize:13.5, color:"rgba(255,255,255,0.8)", lineHeight:1.45, maxWidth:300, margin:"0 auto", animationDelay:"210ms" }}>
               {slide.sub}
             </div>
           )}
 
           {slide.tiles && (
-            <div style={{ display:"grid", gridTemplateColumns:`repeat(${slide.tiles.length}, 1fr)`, gap:8, marginTop:18 }}>
+            <div className="w-anim" style={{ display:"grid", gridTemplateColumns:`repeat(${slide.tiles.length}, 1fr)`, gap:8, marginTop:18, animationDelay:"260ms" }}>
               {slide.tiles.map(([lbl, val, col]) => (
                 <div key={lbl} style={{ ...glassTile, padding:"10px 6px" }}>
                   <div className="bebas" style={{ fontSize:24, color:col, lineHeight:1 }}>{val}</div>
@@ -926,7 +1015,7 @@ export default function Wrapped2026({ plrs = [], played = [], onClose }) {
           )}
 
           {slide.fmtList && slide.fmtList.length > 0 && (
-            <div style={{ marginTop:14, display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
+            <div className="w-anim" style={{ marginTop:14, display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, animationDelay:"260ms" }}>
               {slide.fmtList.slice(0, 4).map(f => (
                 <div key={f.fmt} style={{ ...glassTile, padding:"10px" }}>
                   <div className="bebas" style={{ fontSize:15, color:"#fff", letterSpacing:1.5 }}>{f.fmt}</div>
@@ -938,7 +1027,7 @@ export default function Wrapped2026({ plrs = [], played = [], onClose }) {
           )}
 
           {slide.list && (
-            <div style={{ display:"flex", flexDirection:"column", gap:7, marginTop:14, textAlign:"left" }}>
+            <div className="w-anim" style={{ display:"flex", flexDirection:"column", gap:7, marginTop:14, textAlign:"left", animationDelay:"260ms" }}>
               {slide.list.map(([label, val]) => (
                 <div key={label} style={{ ...glassTile, display:"flex", justifyContent:"space-between", alignItems:"center", padding:"9px 12px", gap:8 }}>
                   <span className="bebas" style={{ fontSize:11, letterSpacing:1.3, color:"rgba(255,255,255,0.7)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{label}</span>

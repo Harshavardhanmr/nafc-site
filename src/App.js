@@ -2311,7 +2311,8 @@ function AppShell() {
           .home-stats-bar{grid-template-columns:1fr!important;}
           .footer-grid{grid-template-columns:1fr!important;}
           .fx-score-font{font-size:38px!important;}
-          .pos-filter-bar{flex-wrap:wrap;}
+          .pos-filter-bar{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;width:100%;justify-content:space-between;}
+          .pos-filter-bar::-webkit-scrollbar{display:none;}
         }
 
         /* ── TABLET (iPad) ── */
@@ -2341,7 +2342,7 @@ function AppShell() {
       {selStatPlayer && <PlayerModal player={selStatPlayer} onClose={() => setSelStatPlayer(null)} T={T} potMonthAwards={getPlayerPotMonthAwards(selStatPlayer.id, selStatPlayer.name)} played={played} onCompare={p => setCompareModal({ a: p, b: plrs.find(x => x.id !== p.id) || p })} />}
       {compareModal && <PlayerComparisonModal playerA={compareModal.a} playerB={compareModal.b} players={plrs} played={played} onClose={() => setCompareModal(null)} T={T} isMobile={isMobile} />}
       {showPotmRules && <PotmRulesModal onClose={() => setShowPotmRules(false)} T={T} isMobile={isMobile} />}
-      {showWrapped && <Wrapped2026 plrs={plrs} played={played} onClose={() => setShowWrapped(false)} />}
+      {showWrapped && <Wrapped2026 plrs={plrs} played={played} heroURL={heroURL} getPlayerOvr={p => calcPlayerOvr(p, getPlayerPotMonthAwards(p.id, p.name).length, played.length).ovr} onClose={() => setShowWrapped(false)} />}
 
       {/* Mobile Nav Drawer */}
       {mobileNav && (
@@ -2400,7 +2401,7 @@ function AppShell() {
         </div>
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:`0 ${px}`, height:isMobile?58:isTablet?66:72 }}>
           <div onClick={() => go("Home")} style={{ cursor:"pointer", display:"flex", alignItems:"center", gap:12 }}>
-            <img src={LOGO} alt="NAFC" style={{ width:isMobile?38:isTablet?44:48, height:isMobile?38:isTablet?44:48, objectFit:"contain" }} />
+            <img src={LOGO} alt="NAFC" style={{ width:isMobile?38:isTablet?44:48, height:isMobile?38:isTablet?44:48, objectFit:"cover", borderRadius:"50%" }} />
             <div>
               <div className="bebas" style={{ fontSize:isMobile?20:isTablet?23:26, lineHeight:1, color:T.text }}>NAFC</div>
               <div style={{ fontSize:isMobile?10:11, letterSpacing:3, color:T.textDim, fontWeight:600 }}>FOOTBALL CLUB</div>
@@ -2636,10 +2637,10 @@ function AppShell() {
                     </div>
                   </div>
                   {/* Position filter */}
-                  <div className="pos-filter-bar" style={{ display:"flex", gap:4, background:T.subtleBg, border:`1px solid ${T.border}`, padding:4, borderRadius:8, flexWrap:"wrap" }}>
+                  <div className="pos-filter-bar" style={{ display:"flex", gap:isMobile?2:4, background:T.subtleBg, border:`1px solid ${T.border}`, padding:isMobile?3:4, borderRadius:8, flexWrap:isMobile?"nowrap":"wrap", width:isMobile?"100%":"auto", overflowX:isMobile?"auto":"visible" }}>
                     {["All","Goalkeeper","Defender","Midfielder","Winger","Forward","Striker"].map(pos => (
-                      <button key={pos} onClick={() => setPFltr(pos)} className="bebas" style={{ background:pFltr===pos?T_RED:"transparent", color:pFltr===pos?"#fff":T.textMuted, border:"none", padding: isMobile?"7px 12px":isTablet?"8px 14px":"9px 18px", fontSize:isMobile?12:13, cursor:"pointer", letterSpacing:2, borderRadius:5, transition:"all 0.2s" }}>
-                        {pos==="All"?"ALL":pos.slice(0,3).toUpperCase()}
+                      <button key={pos} onClick={() => setPFltr(pos)} className="bebas" style={{ background:pFltr===pos?T_RED:"transparent", color:pFltr===pos?"#fff":T.textMuted, border:"none", padding: isMobile?"6px 9px":isTablet?"8px 14px":"9px 18px", fontSize:isMobile?11:13, cursor:"pointer", letterSpacing:isMobile?1.2:2, borderRadius:5, transition:"all 0.2s", flexShrink:0, whiteSpace:"nowrap" }}>
+                        {pos==="All"?"ALL":pos==="Goalkeeper"?"GK":pos.slice(0,3).toUpperCase()}
                       </button>
                     ))}
                   </div>
@@ -2693,37 +2694,37 @@ function AppShell() {
                             {/* FRONT FACE */}
                             <div className="pcard pcard-front" style={{ background: cardBg, border: cardBorder, boxShadow: cardShadow }}>
                               <div style={{ height:3, background:topStrip }} />
-                              <div style={{ height: isMobile?200:isTablet?240:270, background:T.subtleBg, position:"relative", overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center" }}>
-                                <div className="bebas" style={{ position:"absolute", bottom:-8, right:-4, fontSize:90, color:T.textDim, opacity:0.18, lineHeight:1, userSelect:"none" }}>{p.jersey}</div>
+                              <div style={{ height: isMobile?168:isTablet?240:270, background:T.subtleBg, position:"relative", overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                                <div className="bebas" style={{ position:"absolute", bottom:-8, right:-4, fontSize:isMobile?68:90, color:T.textDim, opacity:0.18, lineHeight:1, userSelect:"none" }}>{p.jersey}</div>
                                 {p.photoURL
                                   ? <img src={p.photoURL} alt={p.name} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition: getPhotoPos(p, "center 25%") }} />
                                   : <svg width="70" height="70" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="18" fill={T.text} opacity="0.15" /><path d="M6 76c0-18.778 15.222-34 34-34s34 15.222 34 34" fill={T.text} opacity="0.10" /></svg>
                                 }
                                 <div style={{ position:"absolute", inset:0, background:`linear-gradient(to top, ${T.cardBg} 0%, transparent 50%)` }} />
-                                <div style={{ position:"absolute", top:10, left:12, background:POS_COLOR[p.pos]||T_RED, borderRadius:4, padding:"4px 12px", zIndex:2 }}>
-                                  <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:12, color:"white", letterSpacing:2 }}>{p.pos.slice(0,3).toUpperCase()}</span>
+                                <div style={{ position:"absolute", top:isMobile?8:10, left:isMobile?8:12, background:POS_COLOR[p.pos]||T_RED, borderRadius:4, padding:isMobile?"3px 8px":"4px 12px", zIndex:2 }}>
+                                  <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:isMobile?10:12, color:"white", letterSpacing:isMobile?1.2:2 }}>{p.pos==="Goalkeeper"?"GK":p.pos.slice(0,3).toUpperCase()}</span>
                                 </div>
                                 {/* OVR Badge */}
-                                <div style={{ position:"absolute", top:10, right:12, background: isElite ? "rgba(20,16,5,0.9)" : "rgba(10,10,14,0.85)", border: isElite ? "1.5px solid #fbbf24" : isGopal ? "1.5px solid #60a5fa" : "1px solid rgba(255,255,255,0.2)", borderRadius:8, padding:"3px 8px", display:"flex", alignItems:"center", gap:5, boxShadow: isElite ? "0 4px 18px rgba(251,191,36,0.45)" : "0 4px 14px rgba(0,0,0,0.6)", zIndex:2 }}>
-                                  <span className="bebas" style={{ fontSize:18, color: isElite ? "#fbbf24" : isGopal ? "#60a5fa" : "#fff", lineHeight:1 }}>{pOvr}</span>
-                                  <span style={{ fontSize:10, fontFamily:"'Bebas Neue',sans-serif", letterSpacing:1, color: isElite ? "#fbbf24" : isGopal ? "#60a5fa" : "rgba(255,255,255,0.55)" }}>OVR</span>
+                                <div style={{ position:"absolute", top:isMobile?8:10, right:isMobile?8:12, background: isElite ? "rgba(20,16,5,0.9)" : "rgba(10,10,14,0.85)", border: isElite ? "1.5px solid #fbbf24" : isGopal ? "1.5px solid #60a5fa" : "1px solid rgba(255,255,255,0.2)", borderRadius:isMobile?6:8, padding:isMobile?"2px 6px":"3px 8px", display:"flex", alignItems:"center", gap:isMobile?3:5, boxShadow: isElite ? "0 4px 18px rgba(251,191,36,0.45)" : "0 4px 14px rgba(0,0,0,0.6)", zIndex:2 }}>
+                                  <span className="bebas" style={{ fontSize:isMobile?15:18, color: isElite ? "#fbbf24" : isGopal ? "#60a5fa" : "#fff", lineHeight:1 }}>{pOvr}</span>
+                                  <span style={{ fontSize:isMobile?8.5:10, fontFamily:"'Bebas Neue',sans-serif", letterSpacing:1, color: isElite ? "#fbbf24" : isGopal ? "#60a5fa" : "rgba(255,255,255,0.55)" }}>OVR</span>
                                 </div>
                                 {/* Mobile Flip Trigger */}
                                 {isMobile && (
-                                  <button type="button" onClick={e => { e.stopPropagation(); setFlippedCards(prev => ({ ...prev, [p.id]: !prev[p.id] })); }} style={{ position:"absolute", bottom:8, right:8, zIndex:4, background:"rgba(0,0,0,0.65)", border:"1px solid rgba(255,255,255,0.22)", color:"#fff", borderRadius:20, padding:"3px 8px", fontSize:10, fontFamily:"'Bebas Neue',sans-serif", letterSpacing:1, cursor:"pointer" }}>
+                                  <button type="button" onClick={e => { e.stopPropagation(); setFlippedCards(prev => ({ ...prev, [p.id]: !prev[p.id] })); }} style={{ position:"absolute", bottom:6, right:6, zIndex:4, background:"rgba(0,0,0,0.65)", border:"1px solid rgba(255,255,255,0.22)", color:"#fff", borderRadius:20, padding:"2px 7px", fontSize:9.5, fontFamily:"'Bebas Neue',sans-serif", letterSpacing:1, cursor:"pointer" }}>
                                     ↻ STATS
                                   </button>
                                 )}
                               </div>
-                              <div style={{ padding:"14px 16px 18px", background:T.cardBg }}>
-                                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
+                              <div style={{ padding:isMobile?"10px 10px 12px":"14px 16px 18px", background:T.cardBg }}>
+                                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:isMobile?8:10, gap:4 }}>
                                   <div style={{ minWidth:0 }}>
-                                    <div className="bebas" style={{ fontSize:isMobile?20:isTablet?22:25, color:T.text, letterSpacing:1, lineHeight:1.1, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.name}</div>
-                                    <div style={{ fontSize:11, color:T.textDim, letterSpacing:2, marginTop:3, fontFamily:"'Bebas Neue',sans-serif" }}>{p.pos.toUpperCase()}</div>
+                                    <div className="bebas" style={{ fontSize:isMobile?17:isTablet?22:25, color:T.text, letterSpacing:isMobile?0.8:1, lineHeight:1.1, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.name}</div>
+                                    <div style={{ fontSize:isMobile?9.5:11, color:T.textDim, letterSpacing:isMobile?1.2:2, marginTop:2, fontFamily:"'Bebas Neue',sans-serif" }}>{p.pos.toUpperCase()}</div>
                                   </div>
-                                  <div className="bebas" style={{ fontSize:24, color:T.textDim, flexShrink:0 }}>{p.jersey ? `#${p.jersey}` : "—"}</div>
+                                  <div className="bebas" style={{ fontSize:isMobile?18:24, color:T.textDim, flexShrink:0 }}>{p.jersey ? `#${p.jersey}` : "—"}</div>
                                 </div>
-                                <div style={{ display:"flex", gap:0, borderTop:`1px solid ${T.borderLight}`, paddingTop:10 }}>
+                                <div style={{ display:"flex", gap:0, borderTop:`1px solid ${T.borderLight}`, paddingTop:isMobile?8:10 }}>
                                   {(p.pos==="Goalkeeper"
                                     ? [["SVS",p.saves||0,"#2563eb"],["CS",p.cleanSheets||0,"#16a34a"],["APP",p.appearances||0,T.textMuted]]
                                     : (p.pos==="Defender" && ((p.blocks||0)+(p.interceptions||0)+(p.clearances||0) > 0))
@@ -2731,8 +2732,8 @@ function AppShell() {
                                     : [["G",p.goals||0,T_RED],["A",p.assists||0,T_GOLD],["APP",p.appearances||0,T.textMuted]]
                                   ).map(([l,v,c],idx,arr) => (
                                     <div key={l} style={{ flex:1, textAlign:"center", borderRight:idx<arr.length-1?`1px solid ${T.borderLight}`:"none" }}>
-                                      <div className="bebas" style={{ fontSize:20, color:c||T.text }}>{v||0}</div>
-                                      <div style={{ fontSize:11, letterSpacing:2, color:T.textDim, fontFamily:"'Bebas Neue',sans-serif", marginTop:2 }}>{l}</div>
+                                      <div className="bebas" style={{ fontSize:isMobile?17:20, color:c||T.text, lineHeight:1.05 }}>{v||0}</div>
+                                      <div style={{ fontSize:isMobile?9.5:11, letterSpacing:isMobile?1:2, color:T.textDim, fontFamily:"'Bebas Neue',sans-serif", marginTop:2 }}>{l}</div>
                                     </div>
                                   ))}
                                 </div>
