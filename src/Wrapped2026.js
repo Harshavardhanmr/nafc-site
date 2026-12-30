@@ -502,7 +502,11 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
   const club = useMemo(() => {
     const pool = played
       .filter(m => !m.date || String(m.date).startsWith("2026"))
-      .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+      .sort((a, b) => {
+        const da = String(a.date || ""), db = String(b.date || "");
+        if (da !== db) return da.localeCompare(db);
+        return String(a.time || "00:00").localeCompare(String(b.time || "00:00"));
+      });
 
     const wins = pool.filter(m => m.result === "W").length;
     const draws = pool.filter(m => m.result === "D").length;
