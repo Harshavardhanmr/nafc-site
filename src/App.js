@@ -2637,7 +2637,7 @@ function AppShell() {
             <div style={{ background:T.headerGrad, borderBottom:`1px solid ${T.border}`, padding:`${isMobile?"28px":isTablet?"36px":"50px"} ${px} ${isMobile?"20px":"32px"}`, position:"relative", overflow:"hidden" }}>
               <div style={{ position:"absolute", inset:0, backgroundImage:`repeating-linear-gradient(0deg,transparent,transparent 59px,${T.borderLight} 59px,${T.borderLight} 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,${T.borderLight} 59px,${T.borderLight} 60px)` }} />
               <div style={{ maxWidth:1200, margin:"0 auto", position:"relative", zIndex:1 }}>
-                <div className="section-label" style={{ marginBottom:8 }}>NAFC · ALL-TIME SQUAD</div>
+                <div className="section-label" style={{ marginBottom:8 }}>{season === "2027" && !played.some(m => String(m.date || "").startsWith("2027")) ? "NAFC · 2027 · CLEAN SLATE" : season === "ALL" ? "NAFC · ALL-TIME SQUAD" : `NAFC · ${season} SQUAD`}</div>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems: isMobile?"flex-start":"flex-end", flexWrap:"wrap", gap:12 }}>
                   <div>
                     <div className="bebas" style={{ fontSize: isMobile?44:isTablet?56:68, color:T.text, lineHeight:0.88 }}>THE <span style={{ color:T_RED }}>SQUAD</span></div>
@@ -2668,12 +2668,13 @@ function AppShell() {
                 ? <div style={{ textAlign:"center", padding:60, color:T.textDim, fontSize:15 }}>No players found.</div>
                 : <div className="squad-grid" style={{ display:"grid", gap:isMobile?10:14 }}>
                     {fPlrs.map((p,i) => {
-                      const potCount = getPlayerPotMonthAwards(p.id, p.name).length;
-                      const pOvr = calcPlayerOvr(p, potCount, played.length).ovr;
-                      const isElite = pOvr >= 90;
+                      const isClean2027 = season === "2027" && !played.some(m => String(m.date || "").startsWith("2027"));
+                      const potCount = isClean2027 ? 0 : getPlayerPotMonthAwards(p.id, p.name).length;
+                      const pOvr = isClean2027 ? null : calcPlayerOvr(p, potCount, played.length).ovr;
+                      const isElite = !isClean2027 && pOvr >= 90;
                       const isGopal = p.name && p.name.toUpperCase().includes("GOPAL");
                       const isFlipped = !!flippedCards[p.id];
-                      const milestones = getPlayerMilestones(p);
+                      const milestones = isClean2027 ? [] : getPlayerMilestones(p);
                       const cardBorder = isElite 
                         ? "1.5px solid rgba(251,191,36,0.5)" 
                         : isGopal
@@ -2696,9 +2697,15 @@ function AppShell() {
                           ? "linear-gradient(150deg, rgba(37,99,235,0.10) 0%, rgba(24,24,27,0.96) 60%, rgba(20,20,22,1) 100%)"
                           : `linear-gradient(145deg, ${POS_COLOR[p.pos]||T_RED}0a 0%, ${T.cardBg} 100%)` 
                         : T.cardBg;
-                      const apps = Math.max(1, Number(p.appearances) || 0);
-                      const gaPerMatch = (((Number(p.goals)||0) + (Number(p.assists)||0)) / apps).toFixed(2);
-                      const totalDef = (Number(p.blocks)||0) + (Number(p.interceptions)||0) + (Number(p.clearances)||0);
+                      const dGoals = isClean2027 ? 0 : (Number(p.goals) || 0);
+                      const dAssists = isClean2027 ? 0 : (Number(p.assists) || 0);
+                      const dApps = isClean2027 ? 0 : (Number(p.appearances) || 0);
+                      const dSaves = isClean2027 ? 0 : (Number(p.saves) || 0);
+                      const dCS = isClean2027 ? 0 : (Number(p.cleanSheets) || 0);
+                      const dPotm = isClean2027 ? 0 : (Number(p.potmCount) || 0);
+                      const apps = Math.max(1, dApps);
+                      const gaPerMatch = isClean2027 ? "0.00" : ((dGoals + dAssists) / apps).toFixed(2);
+                      const totalDef = isClean2027 ? 0 : ((Number(p.blocks)||0) + (Number(p.interceptions)||0) + (Number(p.clearances)||0));
                       return (
                         <div key={p.id} className={`pcard-wrap ${isFlipped ? "flipped" : ""}`} onClick={() => setSel(p)} style={{ animation:`fadeUp 0.4s ${i*0.04}s ease both` }}>
                           <div className="pcard-inner">
@@ -2716,10 +2723,12 @@ function AppShell() {
                                   <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:isMobile?10:12, color:"white", letterSpacing:isMobile?1.2:2 }}>{p.pos==="Goalkeeper"?"GK":p.pos.slice(0,3).toUpperCase()}</span>
                                 </div>
                                 {/* OVR Badge */}
+                                {!isClean2027 && (
                                 <div style={{ position:"absolute", top:isMobile?8:10, right:isMobile?8:12, background: isElite ? "rgba(20,16,5,0.9)" : "rgba(10,10,14,0.85)", border: isElite ? "1.5px solid #fbbf24" : isGopal ? "1.5px solid #60a5fa" : "1px solid rgba(255,255,255,0.2)", borderRadius:isMobile?6:8, padding:isMobile?"2px 6px":"3px 8px", display:"flex", alignItems:"center", gap:isMobile?3:5, boxShadow: isElite ? "0 4px 18px rgba(251,191,36,0.45)" : "0 4px 14px rgba(0,0,0,0.6)", zIndex:2 }}>
                                   <span className="bebas" style={{ fontSize:isMobile?15:18, color: isElite ? "#fbbf24" : isGopal ? "#60a5fa" : "#fff", lineHeight:1 }}>{pOvr}</span>
                                   <span style={{ fontSize:isMobile?8.5:10, fontFamily:"'Bebas Neue',sans-serif", letterSpacing:1, color: isElite ? "#fbbf24" : isGopal ? "#60a5fa" : "rgba(255,255,255,0.55)" }}>OVR</span>
                                 </div>
+                                )}
                                 {/* Mobile Flip Trigger */}
                                 {isMobile && (
                                   <button type="button" onClick={e => { e.stopPropagation(); setFlippedCards(prev => ({ ...prev, [p.id]: !prev[p.id] })); }} style={{ position:"absolute", bottom:6, right:6, zIndex:4, background:"rgba(0,0,0,0.65)", border:"1px solid rgba(255,255,255,0.22)", color:"#fff", borderRadius:20, padding:"2px 7px", fontSize:9.5, fontFamily:"'Bebas Neue',sans-serif", letterSpacing:1, cursor:"pointer" }}>
@@ -2737,10 +2746,10 @@ function AppShell() {
                                 </div>
                                 <div style={{ display:"flex", gap:0, borderTop:`1px solid ${T.borderLight}`, paddingTop:isMobile?8:10 }}>
                                   {(p.pos==="Goalkeeper"
-                                    ? [["SVS",p.saves||0,"#2563eb"],["CS",p.cleanSheets||0,"#16a34a"],["APP",p.appearances||0,T.textMuted]]
-                                    : (p.pos==="Defender" && ((p.blocks||0)+(p.interceptions||0)+(p.clearances||0) > 0))
-                                    ? [["DEF",(p.blocks||0)+(p.interceptions||0)+(p.clearances||0),"#2563eb"],["G/A",(p.goals||0)+(p.assists||0),T_RED],["APP",p.appearances||0,T.textMuted]]
-                                    : [["G",p.goals||0,T_RED],["A",p.assists||0,T_GOLD],["APP",p.appearances||0,T.textMuted]]
+                                    ? [["SVS",dSaves,"#2563eb"],["CS",dCS,"#16a34a"],["APP",dApps,T.textMuted]]
+                                    : (p.pos==="Defender" && (isClean2027 || totalDef > 0))
+                                    ? [["DEF",totalDef,"#2563eb"],["G/A",dGoals+dAssists,"#e8002d"],["APP",dApps,T.textMuted]]
+                                    : [["G",dGoals,"#e8002d"],["A",dAssists,T_GOLD],["APP",dApps,T.textMuted]]
                                   ).map(([l,v,c],idx,arr) => (
                                     <div key={l} style={{ flex:1, textAlign:"center", borderRight:idx<arr.length-1?`1px solid ${T.borderLight}`:"none" }}>
                                       <div className="bebas" style={{ fontSize:isMobile?17:20, color:c||T.text, lineHeight:1.05 }}>{v||0}</div>
@@ -2765,19 +2774,19 @@ function AppShell() {
                                     {isMobile ? (
                                       <button type="button" onClick={e => { e.stopPropagation(); setFlippedCards(prev => ({ ...prev, [p.id]: false })); }} style={{ background:T.hoverBg, border:`1px solid ${T.border}`, color:T.text, borderRadius:20, padding:"3px 8px", fontSize:10, fontFamily:"'Bebas Neue',sans-serif", letterSpacing:1, cursor:"pointer" }}>↻ FRONT</button>
                                     ) : (
-                                      <span className="bebas" style={{ fontSize:18, color: isElite ? "#fbbf24" : T.textDim }}>{pOvr} OVR</span>
+                                      <span className="bebas" style={{ fontSize:18, color: isElite ? "#fbbf24" : T.textDim }}>{isClean2027 ? "2027" : `${pOvr} OVR`}</span>
                                     )}
                                   </div>
 
                                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:10 }}>
                                     {(p.pos==="Goalkeeper" ? [
-                                      ["SAVES", p.saves||0, "#60a5fa"],
-                                      ["CLEAN SHT", p.cleanSheets||0, "#4ade80"],
-                                      ["APPS", p.appearances||0, T.text],
-                                      ["POTM", p.potmCount||0, T_GOLD]
+                                      ["SAVES", dSaves, "#60a5fa"],
+                                      ["CLEAN SHT", dCS, "#4ade80"],
+                                      ["APPS", dApps, T.text],
+                                      ["POTM", dPotm, T_GOLD]
                                     ] : [
-                                      ["GOALS", p.goals||0, T_RED],
-                                      ["ASSISTS", p.assists||0, T_GOLD],
+                                      ["GOALS", dGoals, "#e8002d"],
+                                      ["ASSISTS", dAssists, T_GOLD],
                                       ["DEF ACT", totalDef, "#22c55e"],
                                       ["G+A / M", gaPerMatch, "#38bdf8"]
                                     ]).map(([lbl, val, col]) => (
