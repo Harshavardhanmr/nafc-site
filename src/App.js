@@ -3948,7 +3948,7 @@ function AppShell() {
 
                           {/* Content paragraph */}
                           {item.content && (
-                            <div style={{ borderTop:`1px solid ${T.borderLight}`, paddingTop:16, marginTop:16, color:T.textMuted, fontSize:15, lineHeight:1.8 }}>
+                            <div style={{ borderTop:`1px solid ${T.borderLight}`, paddingTop:16, marginTop:16, color:T.textMuted, fontSize:15, lineHeight:1.8, whiteSpace:"pre-line" }}>
                               {item.content}
                             </div>
                           )}
