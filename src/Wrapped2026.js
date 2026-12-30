@@ -3,26 +3,6 @@ import LOGO from "./logo";
 
 const T_RED = "#E8002D";
 
-function getPlayerRole(p) {
-  const g = Number(p.goals) || 0;
-  const a = Number(p.assists) || 0;
-  const def = (Number(p.blocks) || 0) + (Number(p.interceptions) || 0) + (Number(p.clearances) || 0);
-  const saves = Number(p.saves) || 0;
-  const potm = Number(p.potmCount) || 0;
-  if (p.pos === "Goalkeeper") return saves >= 50 ? "The Wall" : "Shot-Stopper";
-  if (p.pos === "Defender") {
-    if (def >= 50) return "Defensive Anchor";
-    if (g + a >= 10) return "Ball-Playing Defender";
-    return "Backline Enforcer";
-  }
-  if (g >= 40 && a >= 30) return "Complete Forward";
-  if (g >= 40) return "Clinical Finisher";
-  if (a >= 30) return "Chief Playmaker";
-  if (p.pos === "Midfielder") return g >= 15 || a >= 15 ? "Box-to-Box" : "Engine Room";
-  if (potm >= 2) return "Big-Game Player";
-  return p.pos || "Matchday Regular";
-}
-
 function getPlayerPersonalInsights(p, played, club) {
   if (!p) return { best: null, favOpp: null, record: { w: 0, d: 0, l: 0, games: 0, winPct: 0 }, goalShare: 0, assistShare: 0 };
   let best = null;
@@ -175,7 +155,7 @@ async function generateWrappedPoster({ mode, club, player, personalBest, heroURL
           let dw = boxW, dh = heroH;
           if (imgAspect > boxW / heroH) dw = dh * imgAspect;
           else dh = dw / imgAspect;
-          ctx.drawImage(im, W / 2 - dw / 2, 72 + (heroH - dh) * (mode === "player" ? 0.25 : 0.45), dw, dh);
+          ctx.drawImage(im, W / 2 - dw / 2, 72 + (heroH - dh) * (mode === "player" ? 0.48 : 0.45), dw, dh);
 
           // Dramatic luxury dark obsidian vignette fade
           const fade = ctx.createLinearGradient(0, 72, 0, 72 + heroH);
@@ -310,7 +290,6 @@ async function generateWrappedPoster({ mode, club, player, personalBest, heroURL
 
   if (mode === "player" && player) {
     const def = (Number(player.blocks) || 0) + (Number(player.interceptions) || 0) + (Number(player.clearances) || 0);
-    const role = getPlayerRole(player);
     const milestones = getPosterMilestones(player);
     const hasMilestones = milestones.length > 0;
 
@@ -334,10 +313,10 @@ async function generateWrappedPoster({ mode, club, player, personalBest, heroURL
     ctx.font = "700 128px 'Bebas Neue', Impact, sans-serif";
     ctx.fillText(player.jersey ? `${displayName}  #${player.jersey}` : displayName, W / 2, nameY);
 
-    // Royal Gold Role Pill
-    const roleLabel = `${player.pos.toUpperCase()}  ·  ${role.toUpperCase()}`;
+    // Royal Gold Position Pill (clean real position, no made-up archetype titles)
+    const roleLabel = String(player.pos || "NAFC SQUAD").toUpperCase();
     ctx.font = "700 24px 'DM Sans', sans-serif";
-    const pillW = Math.min(820, Math.max(400, ctx.measureText(roleLabel).width + 78));
+    const pillW = Math.min(640, Math.max(280, ctx.measureText(roleLabel).width + 84));
     ctx.fillStyle = "rgba(7,7,9,0.78)";
     ctx.strokeStyle = isElite ? GOLD : "rgba(212,175,55,0.72)";
     ctx.lineWidth = 2;
@@ -776,7 +755,6 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
     const intc = Number(p.interceptions) || 0;
     const clr = Number(p.clearances) || 0;
     const def = blk + intc + clr;
-    const role = getPlayerRole(p);
     const { favOpp, record, goalShare } = personalInsights;
 
     const milestones = [];
@@ -842,8 +820,8 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
         list: milestones.length > 0 ? milestones : [["STATUS", "Chasing first club milestone"]]
       },
       {
-        tag: "ROLE · 2026", big: role.toUpperCase(),
-        sub: `${p.name} · ${p.appearances || 0} Apps · ${g}G · ${a}A`,
+        tag: `${p.pos.toUpperCase()} · 2026`, big: p.name,
+        sub: `${p.appearances || 0} Matches · ${p.pos === "Goalkeeper" ? `${p.saves || 0} Saves · ${p.cleanSheets || 0} Clean Sheets` : `${g}G · ${a}A`}`,
         accent: "#E8002D", player: p, isSummary: true
       }
     ];
