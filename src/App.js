@@ -1995,6 +1995,10 @@ function AppShell() {
   }, []);
 
   useEffect(() => {
+    if (sel) window.scrollTo(0, 0);
+  }, [sel]);
+
+  useEffect(() => {
     const hero = heroRef.current;
     if (!hero || pg !== "Home" || isMobile) return;
     const onScroll = () => { hero.style.transform = `translateY(${window.scrollY * 0.25}px)`; };
