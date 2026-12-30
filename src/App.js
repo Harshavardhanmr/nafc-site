@@ -1952,6 +1952,11 @@ function AppShell() {
     }
   });
 
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", themeMode === "dark" ? "#060606" : "#f5f5f5");
+  }, [themeMode, kitId]);
+
   const toggleTheme = () => {
     setThemeMode((prev) => {
       const next = prev === "dark" ? "light" : "dark";
@@ -2447,8 +2452,9 @@ function AppShell() {
               <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:`linear-gradient(90deg,${kit.primary},${kit.accent},transparent)` }} />
               <div style={{ position:"absolute", bottom: isMobile?"18%":"14%", left:px, right: isMobile ? px : "auto", zIndex:4, animation:"fadeUp 0.9s ease forwards" }}>
                 {/* Apple TV-style Matchday Banner */}
-                {played.length > 0 && (() => {
-                  const latestMatch = [...played].sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+                {(() => {
+                  const sPlayedHero = played.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season)));
+                  const latestMatch = [...sPlayedHero].sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
                   if (!latestMatch) return null;
                   const nScore = latestMatch.nafcScore ?? latestMatch.goalsFor ?? 0;
                   const oScore = latestMatch.opponentScore ?? latestMatch.goalsAgainst ?? 0;
@@ -2479,7 +2485,9 @@ function AppShell() {
                 <div style={{ display:"flex", gap:12, marginTop:28, flexWrap:"wrap" }}>
                   <button onClick={() => go("Players")} className="btn-red bebas" style={{ padding: isMobile?"12px 28px":"14px 38px", fontSize:14, borderRadius:6 }}>MEET THE SQUAD</button>
                   <button onClick={() => go("Fixtures")} className="btn-outline bebas" style={{ padding: isMobile?"12px 28px":"14px 38px", fontSize:14, borderRadius:6 }}>FIXTURES</button>
-                  <button onClick={() => setShowWrapped(true)} className="bebas" style={{ padding: isMobile?"12px 24px":"14px 32px", fontSize:14, borderRadius:6, background:"linear-gradient(135deg, #d97706 0%, #E8002D 100%)", color:"#fff", border:"none", cursor:"pointer", letterSpacing:2.5, boxShadow:"0 8px 24px rgba(232,0,45,0.35)" }}>✨ 2026 WRAPPED</button>
+                  {season !== "2027" && (
+                    <button onClick={() => setShowWrapped(true)} className="bebas" style={{ padding: isMobile?"12px 24px":"14px 32px", fontSize:14, borderRadius:6, background:"linear-gradient(135deg, #d97706 0%, #E8002D 100%)", color:"#fff", border:"none", cursor:"pointer", letterSpacing:2.5, boxShadow:"0 8px 24px rgba(232,0,45,0.35)" }}>✨ 2026 WRAPPED</button>
+                  )}
                 </div>
               </div>
             </div>
