@@ -450,7 +450,7 @@ async function generateWrappedPoster({ mode, club, player, personalBest, heroURL
       club.topScorers[0] && ["TOP SCORER", `${club.topScorers[0].name}  (${club.topScorers[0].goals || 0}G)`],
       club.topAssisters[0] && ["TOP ASSISTS", `${club.topAssisters[0].name}  (${club.topAssisters[0].assists || 0}A)`],
       club.topApps[0] && ["MOST APPS", `${club.topApps[0].name}  (${club.topApps[0].appearances || 0}M)`],
-      club.biggestWin && ["BIGGEST WIN", `${club.biggestWin.nafcScore}–${club.biggestWin.opponentScore} vs ${club.biggestWin.opponent}`]
+      club.wildest && ["HIGHEST-SCORING", `${club.wildest.nafcScore}–${club.wildest.opponentScore} vs ${club.wildest.opponent}`]
     ].filter(Boolean);
 
     rows.forEach(([k, v], i) => {
@@ -740,12 +740,25 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
         club.bestDefpm && ["DEF / GM", `${club.bestDefpm.name} (${(((club.bestDefpm.blocks||0)+(club.bestDefpm.interceptions||0)+(club.bestDefpm.clearances||0))/club.bestDefpm.appearances).toFixed(2)})`]
       ].filter(Boolean)
     },
+    ...(typeof getPlayerOvr === "function" ? (() => {
+      const club90 = plrs
+        .map(p => ({ name: p.name, pos: p.pos, ovr: getPlayerOvr(p) }))
+        .filter(x => x.ovr >= 90)
+        .sort((a, b) => b.ovr - a.ovr);
+      if (club90.length === 0) return [];
+      return [{
+        tag: "90+ CLUB · 2026", big: `${club90.length} PLAYERS`,
+        sub: "Squad members rated 90+ overall this season.",
+        accent: "#d4af37",
+        list: club90.map(x => [x.name, `${x.ovr} OVR`])
+      }];
+    })() : []),
     {
       tag: "NAFC · 2026 SUMMARY", big: "SHARE 2026",
       sub: `${club.wins}W–${club.draws}D–${club.losses}L · ${club.gf} Goals Scored · ${club.winPct}% Win Rate`,
       accent: "#E8002D", isSummary: true
     }
-  ], [club]);
+  ], [club, plrs, getPlayerOvr]);
 
   const personalInsights = useMemo(
     () => (selectedPlayer ? getPlayerPersonalInsights(selectedPlayer, played, club) : { best: null, favOpp: null, record: { w:0, d:0, l:0, games:0, winPct:0 }, goalShare: 0 }),

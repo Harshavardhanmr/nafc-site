@@ -14,5 +14,13 @@ export const KIT_THEMES = {
     primaryDark: "#65a30d",
     accent: "#f8fafc",
     glow: "rgba(132,204,22,0.38)"
+  },
+  alltime: {
+    id: "alltime",
+    label: "ALL-TIME GOLD",
+    primary: "#d4af37",
+    primaryDark: "#b59227",
+    accent: "#f5df98",
+    glow: "rgba(212,175,55,0.36)"
   }
 };
