@@ -2253,6 +2253,7 @@ function AppShell() {
         ::-webkit-scrollbar-track{background:${T.bg2};}
         ::-webkit-scrollbar-thumb{background:${kit.primary};border-radius:2px;}
         .bebas{font-family:'Bebas Neue',sans-serif;letter-spacing:2px;}
+        button,a,.pcard-wrap,.fx-timeline-card,.gal-item,.nav-link,.lb-row{-webkit-tap-highlight-color:transparent;}
         @keyframes spin{to{transform:rotate(360deg);}}
         @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
         @keyframes slideIn{from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:translateX(0);}}
