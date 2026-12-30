@@ -6,7 +6,6 @@ import LoginPage from "./components/LoginPage";
 import AdminDashboard from "./AdminDashboard";
 import Wrapped2026 from "./Wrapped2026";
 import { KIT_THEMES } from "./theme";
-import { DEMO_2027_MATCHES } from "./demo2027";
 import LOGO from "./logo";
 
 const HUDDLE_DEFAULT = "/huddle.jpg";
@@ -1920,7 +1919,7 @@ function AppShell() {
   const [showPotmRules, setShowPotmRules] = useState(false);
   const [showWrapped, setShowWrapped] = useState(false);
   const [season, setSeason] = useState("2026");
-  const kitId = season === "2027" ? "volt" : "red2026";
+  const kitId = season === "2027" ? "volt" : season === "ALL" ? "alltime" : "red2026";
   const kit = KIT_THEMES[kitId] || KIT_THEMES.red2026;
   // Dynamically retheme all AppShell accents with the active season (2026 Red ↔ 2027 Volt)
   const T_RED = kit.primary; // eslint-disable-line no-shadow
@@ -1998,7 +1997,7 @@ function AppShell() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pg, isMobile]);
 
-  const { upc, played, lastM, wins, losses, draws } = useMemo(() => {
+  const { upc, played, wins, losses, draws } = useMemo(() => {
     const td = new Date(); td.setHours(0,0,0,0);
     const _upc = mtchs.filter(m=>m.result==="upcoming"&&new Date(m.date)>=td).sort((a,b)=>a.date>b.date?1:-1);
     const _played = mtchs.filter(m=>m.result!=="upcoming");
@@ -2108,8 +2107,8 @@ function AppShell() {
       };
     });
 
-    const _topScorerMonth = [...pStats].sort((a,b) => (b.monthGoals||0) - (a.monthGoals||0))[0];
-    const _topAssistMonth = [...pStats].sort((a,b) => (b.monthAssists||0) - (a.monthAssists||0))[0];
+    const _topScorerMonth = [...pStats].sort((a,b) => (b.monthGoals||0) - (a.monthGoals||0) || (b.monthAssists||0) - (a.monthAssists||0))[0];
+    const _topAssistMonth = [...pStats].sort((a,b) => (b.monthAssists||0) - (a.monthAssists||0) || (b.monthGoals||0) - (a.monthGoals||0))[0];
 
     return {
       monthWins: mWins,
@@ -2277,14 +2276,14 @@ function AppShell() {
         .pcard-wrap:hover .pcard::before{left:160%;}
         .pcard:hover .pcard-glow{opacity:1;}
         .pcard-glow{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(to right,${kit.primary},${kit.accent},${kit.primary});opacity:0;transition:opacity 0.3s;}
-        .stat-card{background:${kitId==="volt"?"rgba(15,20,12,0.62)":T.cardBg};backdrop-filter:${kitId==="volt"?"blur(18px) saturate(155%)":"none"};-webkit-backdrop-filter:${kitId==="volt"?"blur(18px) saturate(155%)":"none"};border:1px solid ${kitId==="volt"?"rgba(132,204,22,0.22)":T.border};border-radius:${kitId==="volt"?"20px":"16px"};overflow:hidden;transition:border-color 0.3s,transform 0.3s,box-shadow 0.3s;box-shadow:${kitId==="volt"?"0 10px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)":"0 2px 12px rgba(0,0,0,0.2)"};}
+        .stat-card{background:${kitId==="volt"?"linear-gradient(155deg, rgba(22,30,16,0.92) 0%, rgba(12,16,10,0.95) 100%)":T.cardBg};border:1px solid ${kitId==="volt"?"rgba(132,204,22,0.22)":T.border};border-radius:${kitId==="volt"?"20px":"16px"};overflow:hidden;transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;box-shadow:${kitId==="volt"?"0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.09)":"0 2px 12px rgba(0,0,0,0.2)"};}
         .stat-card:hover{border-color:${kit.primary}66;transform:translateY(-3px);box-shadow:0 12px 40px ${kit.glow};}
-        .gal-item{break-inside:avoid;margin-bottom:6px;cursor:zoom-in;position:relative;border-radius:6px;overflow:hidden;}
-        .gal-item img{width:100%;display:block;transition:transform 0.5s cubic-bezier(0.23,1,0.32,1);}
+        .gal-item{break-inside:avoid;margin-bottom:6px;cursor:zoom-in;position:relative;border-radius:6px;overflow:hidden;background:${T.subtleBg};min-height:120px;content-visibility:auto;contain-intrinsic-size:0 220px;}
+        .gal-item img{width:100%;display:block;transition:transform 0.4s cubic-bezier(0.23,1,0.32,1);}
         .gal-item:hover img{transform:scale(1.05);}
         .gal-item .ov{position:absolute;inset:0;background:linear-gradient(to top,${kit.primary}b3 0%,transparent 55%);opacity:0;transition:opacity 0.3s;display:flex;align-items:flex-end;padding:12px;}
         .gal-item:hover .ov{opacity:1;}
-        .btn-red{background:${kit.primary};color:white;border:none;cursor:pointer;font-family:'Bebas Neue',sans-serif;letter-spacing:2.5px;font-size:14px;transition:all 0.2s;}
+        .btn-red{background:${kit.primary};color:${kitId==="red2026"?"white":"#0a0a0a"};border:none;cursor:pointer;font-family:'Bebas Neue',sans-serif;letter-spacing:2.5px;font-size:14px;transition:all 0.2s;}
         .btn-red:hover{background:${kit.primaryDark};box-shadow:0 6px 24px ${kit.glow};transform:translateY(-1px);}
         .btn-outline{background:transparent;color:${T.text};cursor:pointer;font-family:'Bebas Neue',sans-serif;letter-spacing:2.5px;font-size:14px;border:2px solid ${T.border};transition:all 0.2s;}
         .btn-outline:hover{border-color:${T.text};background:${T.hoverBg};}
@@ -2294,7 +2293,7 @@ function AppShell() {
         .lb-row:last-child{border-bottom:none;}
         .profile-stat-box{background:${T.cardBg};border:1px solid ${T.border};border-radius:14px;padding:20px 14px;text-align:center;transition:all 0.25s;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
         .profile-stat-box:hover{background:${T.bg2};border-color:rgba(232,0,45,0.45);transform:translateY(-2px);}
-        .fx-timeline-card{background:${kitId==="volt"?"rgba(15,20,12,0.62)":T.cardBg};backdrop-filter:${kitId==="volt"?"blur(16px) saturate(150%)":"none"};-webkit-backdrop-filter:${kitId==="volt"?"blur(16px) saturate(150%)":"none"};border-radius:${kitId==="volt"?"18px":"16px"};overflow:hidden;cursor:pointer;transition:all 0.3s cubic-bezier(0.23,1,0.32,1);box-shadow:${kitId==="volt"?"0 8px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1)":"0 2px 12px rgba(0,0,0,0.15)"};border:1px solid ${kitId==="volt"?"rgba(132,204,22,0.2)":T.border};}
+        .fx-timeline-card{background:${kitId==="volt"?"linear-gradient(155deg, rgba(22,30,16,0.92) 0%, rgba(12,16,10,0.95) 100%)":T.cardBg};border-radius:${kitId==="volt"?"18px":"16px"};overflow:hidden;cursor:pointer;transition:transform 0.25s cubic-bezier(0.23,1,0.32,1),box-shadow 0.25s,border-color 0.25s;box-shadow:${kitId==="volt"?"0 8px 24px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08)":"0 2px 12px rgba(0,0,0,0.15)"};border:1px solid ${kitId==="volt"?"rgba(132,204,22,0.2)":T.border};content-visibility:auto;contain-intrinsic-size:0 120px;}
         .fx-timeline-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px ${kit.glow};border-color:${kit.primary}80;}
         .mobile-nav-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:190;backdrop-filter:blur(4px);}
         .mobile-nav-drawer{position:fixed;top:0;right:0;bottom:0;width:280px;background:${T.cardBg};border-left:1px solid ${T.border};z-index:191;padding:24px;display:flex;flex-direction:column;gap:8px;box-shadow:-8px 0 40px rgba(0,0,0,0.5);animation:slideInRight 0.3s ease;}
@@ -2471,11 +2470,11 @@ function AppShell() {
                 })()}
                 <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14 }}>
                   <div style={{ width:28, height:2, background:kit.primary }} />
-                  <div className="section-label" style={{ fontSize:14 }}>BENGALURU · {kitId === "red2026" ? "2026" : "2027"} SEASON</div>
+                  <div className="section-label" style={{ fontSize:14 }}>BENGALURU · {season === "ALL" ? "ALL-TIME CLUB" : `${season} SEASON`}</div>
                 </div>
                 <div className="bebas" style={{ fontSize: isMobile?"clamp(52px,13vw,72px)":isTablet?"clamp(56px,9vw,84px)":"clamp(68px,8vw,104px)", lineHeight:0.85, color:T.text }}>WE ARE<br /><span style={{ color:kit.primary, fontSize:"1.08em" }}>NAFC</span></div>
                 <div style={{ width:64, height:3, background:`linear-gradient(90deg,${kit.primary},transparent)`, margin:"18px 0" }} />
-                <p style={{ color:T.textMuted, fontSize: isMobile?14:16, maxWidth:420, lineHeight:1.8, fontWeight:400 }}>Passion. Brotherhood. The Beautiful Game.<br />Follow our journey through the {kitId === "red2026" ? "2026" : "2027"} season.</p>
+                <p style={{ color:T.textMuted, fontSize: isMobile?14:16, maxWidth:420, lineHeight:1.8, fontWeight:400 }}>Passion. Brotherhood. The Beautiful Game.<br />{season === "ALL" ? "Every season. Every match. One club." : `Follow our journey through the ${season} season.`}</p>
                 <div style={{ display:"flex", gap:12, marginTop:28, flexWrap:"wrap" }}>
                   <button onClick={() => go("Players")} className="btn-red bebas" style={{ padding: isMobile?"12px 28px":"14px 38px", fontSize:14, borderRadius:6 }}>MEET THE SQUAD</button>
                   <button onClick={() => go("Fixtures")} className="btn-outline bebas" style={{ padding: isMobile?"12px 28px":"14px 38px", fontSize:14, borderRadius:6 }}>FIXTURES</button>
@@ -2486,42 +2485,48 @@ function AppShell() {
 
             {/* ── Stats bar — always 3 columns ── */}
             <div style={{ background:T.cardBg, borderTop:`3px solid ${T_RED}`, borderBottom:`1px solid ${T.border}` }}>
+              {(() => {
+                const sPlayed = played.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season)));
+                const sUpc = upc.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season)));
+                const sLastM = sPlayed[0] || null;
+                const sGoals = sPlayed.reduce((a, m) => a + (Number(m.nafcScore) || 0), 0);
+                return (
               <div className="home-stats-bar" style={{ maxWidth:1200, margin:"0 auto", display:"grid", gridTemplateColumns:"1fr 1fr 1fr" }}>
                 {/* Latest Result */}
                 <div style={{ padding: isMobile?"18px 16px":isTablet?"22px 24px":"28px 36px", borderRight:`1px solid ${T.borderLight}` }}>
-                  <div className="section-label" style={{ marginBottom:10, fontSize:13 }}>LATEST RESULT</div>
-                  {lastM ? (
+                  <div className="section-label" style={{ marginBottom:10, fontSize:13 }}>LATEST RESULT{season !== "ALL" ? ` · ${season}` : ""}</div>
+                  {sLastM ? (
                     <div>
                       <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}>
-                        <img src={LOGO} alt="NAFC" style={{ width:isMobile?26:32 }} />
+                        <img src={LOGO} alt="NAFC" style={{ width:isMobile?26:32, borderRadius:"50%" }} />
                         <div style={{ display:"flex", alignItems:"baseline", gap:4 }}>
-                          <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:isMobile?42:isTablet?48:58, color:T.text, lineHeight:1 }}>{lastM.nafcScore}</span>
+                          <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:isMobile?42:isTablet?48:58, color:T.text, lineHeight:1 }}>{sLastM.nafcScore}</span>
                           <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:isMobile?18:22, color:T.textDim, margin:"0 4px" }}>—</span>
-                          <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:isMobile?42:isTablet?48:58, color:T.textMuted, lineHeight:1 }}>{lastM.opponentScore}</span>
+                          <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:isMobile?42:isTablet?48:58, color:T.textMuted, lineHeight:1 }}>{sLastM.opponentScore}</span>
                         </div>
                       </div>
                       <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-                        <span style={{ background:lastM.result==="W"?"rgba(22,163,74,0.12)":lastM.result==="L"?"rgba(232,0,45,0.10)":"rgba(217,119,6,0.10)", color:lastM.result==="W"?"#16a34a":lastM.result==="L"?T_RED:T_GOLD, fontSize:11, letterSpacing:2.5, padding:"4px 12px", fontFamily:"'Bebas Neue',sans-serif", borderRadius:4 }}>{lastM.result==="W"?"WIN":lastM.result==="L"?"LOSS":"DRAW"}</span>
-                        <span style={{ fontSize:13, color:T.textDim }}>{lastM.opponent} · {lastM.date}</span>
+                        <span style={{ background:sLastM.result==="W"?"rgba(22,163,74,0.12)":sLastM.result==="L"?"rgba(232,0,45,0.10)":"rgba(217,119,6,0.10)", color:sLastM.result==="W"?"#16a34a":sLastM.result==="L"?"#e8002d":T_GOLD, fontSize:11, letterSpacing:2.5, padding:"4px 12px", fontFamily:"'Bebas Neue',sans-serif", borderRadius:4 }}>{sLastM.result==="W"?"WIN":sLastM.result==="L"?"LOSS":"DRAW"}</span>
+                        <span style={{ fontSize:13, color:T.textDim }}>{sLastM.opponent} · {sLastM.date}</span>
                       </div>
                     </div>
-                  ) : <div style={{ color:T.textDim, fontSize:14 }}>No matches yet.</div>}
+                  ) : <div style={{ color:T.textDim, fontSize:14 }}>{season === "2027" ? "No 2027 results yet." : "No matches yet."}</div>}
                 </div>
 
                 {/* Next Match */}
                 <div style={{ padding: isMobile?"18px 16px":isTablet?"22px 24px":"28px 36px", borderRight:`1px solid ${T.borderLight}` }}>
                   <div className="section-label" style={{ marginBottom:10, fontSize:13 }}>NEXT MATCH</div>
-                  {upc[0] ? (
+                  {sUpc[0] ? (
                     <div>
                       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8, flexWrap:"wrap" }}>
-                        <img src={LOGO} alt="NAFC" style={{ width:isMobile?22:26 }} />
+                        <img src={LOGO} alt="NAFC" style={{ width:isMobile?22:26, borderRadius:"50%" }} />
                         <div className="bebas" style={{ fontSize:14, color:T.textDim }}>VS</div>
                         <div style={{ fontSize:18 }}>🛡️</div>
-                        <div className="bebas" style={{ fontSize:isMobile?17:20, color:T.text }}>{upc[0].opponent}</div>
+                        <div className="bebas" style={{ fontSize:isMobile?17:20, color:T.text }}>{sUpc[0].opponent}</div>
                       </div>
                       <div style={{ fontSize:13, color:T.textMuted, lineHeight:1.8 }}>
-                        <span style={{ color:T_GOLD, fontWeight:600 }}>{upc[0].date}</span> · {upc[0].competition}
-                        {upc[0].venue&&<><br />{upc[0].venue}</>}
+                        <span style={{ color:T_GOLD, fontWeight:600 }}>{sUpc[0].date}</span> · {sUpc[0].competition}
+                        {sUpc[0].venue&&<><br />{sUpc[0].venue}</>}
                       </div>
                     </div>
                   ) : <div style={{ color:T.textDim, fontSize:14 }}>No upcoming fixtures.</div>}
@@ -2529,9 +2534,9 @@ function AppShell() {
 
                 {/* Squad Stats */}
                 <div style={{ padding: isMobile?"18px 16px":isTablet?"22px 24px":"28px 36px" }}>
-                  <div className="section-label" style={{ marginBottom:10, fontSize:13 }}>SQUAD STATS</div>
+                  <div className="section-label" style={{ marginBottom:10, fontSize:13 }}>SQUAD STATS{season !== "ALL" ? ` · ${season}` : ""}</div>
                   <div style={{ display:"flex", gap:isMobile?16:isTablet?22:28 }}>
-                    {[["PLAYERS",plrs.length],["GOALS",plrs.reduce((a,p)=>a+(p.goals||0),0)],["GAMES",played.length]].map(([l,v]) => (
+                    {[["PLAYERS",plrs.length],["GOALS",sGoals],["GAMES",sPlayed.length]].map(([l,v]) => (
                       <div key={l}>
                         <div className="bebas" style={{ fontSize:isMobile?32:isTablet?38:46, color:T.text, lineHeight:1 }}>{v}</div>
                         <div style={{ fontSize:11, letterSpacing:2.5, color:T.textDim, marginTop:4, fontFamily:"'Bebas Neue',sans-serif" }}>{l}</div>
@@ -2540,13 +2545,16 @@ function AppShell() {
                   </div>
                 </div>
               </div>
+                );
+              })()}
             </div>
 
-            {/* ── Breaking / Tournament Double Cup Banner ── */}
+            {/* ── Breaking / Tournament Double Cup Banner (2026 & All-Time) ── */}
+            {season !== "2027" && (
             <div style={{ maxWidth:1200, margin:"24px auto 0", padding:`0 ${px}` }}>
               <div onClick={() => go("News")} style={{ background: themeMode==="dark"?"linear-gradient(135deg, rgba(232,0,45,0.16) 0%, rgba(37,99,235,0.16) 100%)":"linear-gradient(135deg, rgba(232,0,45,0.08) 0%, rgba(37,99,235,0.08) 100%)", border:`1px solid ${themeMode==="dark"?"rgba(232,0,45,0.4)":"rgba(232,0,45,0.25)"}`, borderRadius:14, padding: isMobile?"14px 16px":"16px 22px", display:"flex", alignItems:"center", justifyContent:"space-between", cursor:"pointer", flexWrap:"wrap", gap:12, transition:"all 0.2s" }} onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.borderColor=T_RED;}} onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.borderColor=themeMode==="dark"?"rgba(232,0,45,0.4)":"rgba(232,0,45,0.25)";}}>
                 <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
-                  <span style={{ background:T_RED, color:"#fff", fontFamily:"'Bebas Neue',sans-serif", fontSize:13, letterSpacing:2, padding:"4px 12px", borderRadius:5 }}>🏆 KFA TCT 2.0 DOUBLE TRIUMPH</span>
+                  <span style={{ background:T_RED, color:kitId==="red2026"?"#fff":"#0a0a0a", fontFamily:"'Bebas Neue',sans-serif", fontSize:13, letterSpacing:2, padding:"4px 12px", borderRadius:5 }}>🏆 KFA TCT 2.0 DOUBLE TRIUMPH</span>
                   <span style={{ color:T.text, fontWeight:600, fontSize:isMobile?14:16 }}>🥈 <strong>Silver Cup Winners</strong> (ENNE FC) · 🥉 <strong>Bronze Cup Winners</strong> (NAFC)</span>
                 </div>
                 <div style={{ fontFamily:"'Bebas Neue',sans-serif", color:T_RED, fontSize:14, letterSpacing:2, display:"flex", alignItems:"center", gap:4 }}>
@@ -2554,6 +2562,7 @@ function AppShell() {
                 </div>
               </div>
             </div>
+            )}
 
             
 
@@ -2594,6 +2603,7 @@ function AppShell() {
                   { img: (plrs.find(p => p.photoURL && p.pos === "Defender") || plrs.find(p => p.photoURL) || {}).photoURL || heroURL, tag: "SQUAD", title: "THE ROSTER", action: () => go("Players") }
                 ].map((item, idx) => (
                   <div
+                    key={item.title}
                     onClick={item.action}
                     style={{
                       position:"relative",
@@ -2626,7 +2636,7 @@ function AppShell() {
             <div style={{ background:T.headerGrad, borderBottom:`1px solid ${T.border}`, padding:`${isMobile?"28px":isTablet?"36px":"50px"} ${px} ${isMobile?"20px":"32px"}`, position:"relative", overflow:"hidden" }}>
               <div style={{ position:"absolute", inset:0, backgroundImage:`repeating-linear-gradient(0deg,transparent,transparent 59px,${T.borderLight} 59px,${T.borderLight} 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,${T.borderLight} 59px,${T.borderLight} 60px)` }} />
               <div style={{ maxWidth:1200, margin:"0 auto", position:"relative", zIndex:1 }}>
-                <div className="section-label" style={{ marginBottom:8 }}>NAFC · 2026</div>
+                <div className="section-label" style={{ marginBottom:8 }}>NAFC · ALL-TIME SQUAD</div>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems: isMobile?"flex-start":"flex-end", flexWrap:"wrap", gap:12 }}>
                   <div>
                     <div className="bebas" style={{ fontSize: isMobile?44:isTablet?56:68, color:T.text, lineHeight:0.88 }}>THE <span style={{ color:T_RED }}>SQUAD</span></div>
@@ -2697,7 +2707,7 @@ function AppShell() {
                               <div style={{ height: isMobile?168:isTablet?240:270, background:T.subtleBg, position:"relative", overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center" }}>
                                 <div className="bebas" style={{ position:"absolute", bottom:-8, right:-4, fontSize:isMobile?68:90, color:T.textDim, opacity:0.18, lineHeight:1, userSelect:"none" }}>{p.jersey}</div>
                                 {p.photoURL
-                                  ? <img src={p.photoURL} alt={p.name} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition: getPhotoPos(p, "center 25%") }} />
+                                  ? <img src={p.photoURL} alt={p.name} loading="lazy" decoding="async" style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition: getPhotoPos(p, "center 25%") }} />
                                   : <svg width="70" height="70" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="18" fill={T.text} opacity="0.15" /><path d="M6 76c0-18.778 15.222-34 34-34s34 15.222 34 34" fill={T.text} opacity="0.10" /></svg>
                                 }
                                 <div style={{ position:"absolute", inset:0, background:`linear-gradient(to top, ${T.cardBg} 0%, transparent 50%)` }} />
@@ -3028,27 +3038,33 @@ function AppShell() {
           <div className="page-transition" key="page-Fixtures" style={{ background:T.bg, minHeight:"100vh", paddingBottom:60 }}>
             <div style={{ background:T.headerGrad, borderBottom:`1px solid ${T.border}`, padding:`${isMobile?"36px":"52px"} ${px}`, position:"relative", overflow:"hidden" }}>
               <div style={{ position:"absolute", inset:0, backgroundImage:`repeating-linear-gradient(45deg,transparent,transparent 24px,${T.borderLight} 24px,${T.borderLight} 25px)` }} />
-              <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:`linear-gradient(90deg,${T_RED},#ff4060,transparent)` }} />
+              <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:`linear-gradient(90deg,${kit.primary},${kit.accent},transparent)` }} />
               <div style={{ maxWidth:900, margin:"0 auto", position:"relative", zIndex:1 }}>
                 <div style={{ fontFamily:"'Bebas Neue',sans-serif", letterSpacing:3, fontSize:13, color:T.textDim, marginBottom:8 }}>SCHEDULE · {season === "ALL" ? "ALL SEASONS" : season}</div>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems: isMobile?"flex-start":"flex-end", flexWrap:"wrap", gap:12, marginBottom:20 }}>
                   <div className="bebas" style={{ fontSize: isMobile?42:isTablet?56:68, color:T.text, lineHeight:0.85 }}>FIXTURES <span style={{ color:kit.primary }}>& RESULTS</span></div>
                   <div style={{ display:"flex", gap:4, background:T.subtleBg, border:`1px solid ${T.border}`, padding:4, borderRadius:10 }}>
                     {[["2026","2026"],["2027","2027"],["ALL","ALL-TIME"]].map(([val, lbl]) => (
-                      <button key={val} onClick={() => setSeason(val)} className="bebas" style={{ background: season===val ? kit.primary : "transparent", color: season===val ? "#fff" : T.textMuted, border:"none", padding:"7px 14px", fontSize:13, letterSpacing:1.5, borderRadius:7, cursor:"pointer", transition:"all 0.2s" }}>{lbl}</button>
+                      <button key={val} onClick={() => setSeason(val)} className="bebas" style={{ background: season===val ? kit.primary : "transparent", color: season===val ? (kitId==="volt"?"#0a0d07":"#fff") : T.textMuted, border:"none", padding:"7px 14px", fontSize:13, letterSpacing:1.5, borderRadius:7, cursor:"pointer", transition:"all 0.2s" }}>{lbl}</button>
                     ))}
                   </div>
                 </div>
-                {played.length > 0 && (
-                  <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
-                    {[["WINS",wins,"#16a34a","rgba(22,163,74,0.15)"],["DRAWS",draws,T_GOLD,"rgba(217,119,6,0.15)"],["LOSSES",losses,T_RED,"rgba(232,0,45,0.15)"],["PLAYED",played.length,T.text,T.subtleBg]].map(([l,v,c,bg]) => (
-                      <div key={l} style={{ display:"flex", alignItems:"center", gap:8, background:bg, border:`1px solid ${c}30`, borderRadius:10, padding: isMobile?"7px 14px":"10px 22px" }}>
-                        <div className="bebas" style={{ fontSize: isMobile?26:34, color:c, lineHeight:1 }}><StatNum value={v} /></div>
-                        <div style={{ fontSize:12, letterSpacing:2, color:T.textDim, fontFamily:"'Bebas Neue',sans-serif" }}>{l}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {(() => {
+                  const sPlayed = played.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season)));
+                  const sWins = sPlayed.filter(m => m.result === "W").length;
+                  const sDraws = sPlayed.filter(m => m.result === "D").length;
+                  const sLosses = sPlayed.filter(m => m.result === "L").length;
+                  return (
+                    <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+                      {[["WINS",sWins,"#16a34a","rgba(22,163,74,0.15)"],["DRAWS",sDraws,T_GOLD,"rgba(217,119,6,0.15)"],["LOSSES",sLosses,"#e8002d","rgba(232,0,45,0.15)"],["PLAYED",sPlayed.length,T.text,T.subtleBg]].map(([l,v,c,bg]) => (
+                        <div key={l} style={{ display:"flex", alignItems:"center", gap:8, background:bg, border:`1px solid ${c}30`, borderRadius:10, padding: isMobile?"7px 14px":"10px 22px" }}>
+                          <div className="bebas" style={{ fontSize: isMobile?26:34, color:c, lineHeight:1 }}><StatNum value={v} /></div>
+                          <div style={{ fontSize:12, letterSpacing:2, color:T.textDim, fontFamily:"'Bebas Neue',sans-serif" }}>{l}</div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
@@ -3058,40 +3074,29 @@ function AppShell() {
                     {[0,1,2,3,4].map(i => <SkeletonFixture key={i} T={T} />)}
                   </div>
                 : mtchs.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season))).length === 0 && season === "2027"
-                ? <div style={{ display:"flex", flexDirection:"column", gap:isMobile?10:14 }}>
-                    <div style={{ padding:"12px 16px", borderRadius:12, background:`${kit.primary}18`, border:`1px solid ${kit.primary}45`, display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:8 }}>
-                      <span className="bebas" style={{ fontSize:12.5, letterSpacing:2, color:kit.primary }}>🧪 2027 DEMO PREVIEW · PLACEHOLDER DATA (NOT IN FIRESTORE)</span>
-                      <button onClick={() => setSeason("2026")} className="bebas" style={{ background:"transparent", border:`1px solid ${kit.primary}60`, color:T.text, borderRadius:8, padding:"4px 12px", fontSize:11.5, letterSpacing:1.5, cursor:"pointer" }}>BACK TO 2026</button>
+                ? <div className="stat-card" style={{ padding: isMobile?"44px 22px":"68px 36px", textAlign:"center", marginTop:12 }}>
+                    <div className="bebas" style={{ fontSize:13, letterSpacing:3.5, color:kit.primary, marginBottom:10 }}>SEASON 2027 · COMING SOON</div>
+                    <div className="bebas" style={{ fontSize: isMobile?40:56, color:T.text, lineHeight:0.95, marginBottom:14 }}>
+                      NO 2027 FIXTURES <span style={{ color:kit.primary }}>YET</span>
                     </div>
-                    {DEMO_2027_MATCHES.map((m, i) => {
-                      const isW=m.result==="W", isD=m.result==="D", isUpc=m.result==="upcoming";
-                      const ac=isUpc?"#2563eb":isW?"#16a34a":isD?T_GOLD:T_RED;
-                      const rl=isUpc?"UPCOMING":isW?"WIN":isD?"DRAW":"LOSS";
-                      return (
-                        <div key={m.id} className="fx-timeline-card" onClick={() => setSelMatch(m)} style={{ animation:`fadeUp 0.3s ${i*0.05}s ease both`, borderLeft:`4px solid ${ac}` }}>
-                          <div style={{ padding: isMobile?"16px 14px":"20px 24px" }}>
-                            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10, flexWrap:"wrap", gap:6 }}>
-                              <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-                                <span className="bebas" style={{ color:ac, fontSize:12, letterSpacing:2, background:`${ac}16`, border:`1px solid ${ac}35`, borderRadius:20, padding:"3px 12px" }}>{rl}</span>
-                                <span className="bebas" style={{ color:T.textDim, fontSize:11.5, letterSpacing:1.5 }}>{m.competition} · {m.fmt}</span>
-                              </div>
-                              <span style={{ fontSize:12.5, color:T.textDim }}>{m.date} · {m.venue}</span>
-                            </div>
-                            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                              <div className="bebas" style={{ fontSize: isMobile?20:24, color:T.text }}>NAFC vs {m.opponent}</div>
-                              <div className="bebas" style={{ fontSize: isMobile?28:34, color: isUpc ? "#60a5fa" : T.text }}>{isUpc ? "VS" : `${m.nafcScore} – ${m.opponentScore}`}</div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    <p style={{ fontSize:14.5, color:T.textMuted, maxWidth:460, margin:"0 auto 26px", lineHeight:1.6 }}>
+                      New season fixtures and results will appear here automatically as soon as they are published.
+                    </p>
+                    <div style={{ display:"flex", gap:10, justifyContent:"center", flexWrap:"wrap" }}>
+                      <button onClick={() => setSeason("2026")} className="btn-red" style={{ padding:"12px 24px", borderRadius:8, color:"#0a0d07" }}>
+                        VIEW 2026 FIXTURES
+                      </button>
+                      <button onClick={() => setSeason("ALL")} className="btn-outline" style={{ padding:"12px 24px", borderRadius:8 }}>
+                        ALL-TIME FIXTURES
+                      </button>
+                    </div>
                   </div>
                 : mtchs.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season))).length === 0
                 ? <div style={{ textAlign:"center", padding:60, color:T.textDim, fontSize:15 }}>No {season} matches logged yet.</div>
                 : <div style={{ display:"flex", flexDirection:"column", gap:isMobile?10:14 }}>
                     {mtchs.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season))).map((m,i) => {
                       const isW=m.result==="W", isD=m.result==="D", isUpc=m.result==="upcoming";
-                      const ac=isUpc?"#2563eb":isW?"#16a34a":isD?T_GOLD:T_RED;
+                      const ac=isUpc?"#2563eb":isW?"#16a34a":isD?T_GOLD:"#e8002d";
                       const rl=isUpc?"UPCOMING":isW?"WIN":isD?"DRAW":"LOSS";
                       return (
                         <div key={m.id} className="fx-timeline-card" onClick={() => setSelMatch(m)} style={{ animation:`fadeUp 0.3s ${i*0.05}s ease both`, borderLeft:`4px solid ${ac}`, ...(kitId === "volt" ? {} : { background:`linear-gradient(90deg, ${ac}0e 0%, ${T.cardBg} 32%)` }) }}>
@@ -3199,11 +3204,12 @@ function AppShell() {
               <div style={{ maxWidth:1100, margin:"0 auto", position:"relative", zIndex:1 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems: isMobile?"flex-start":"flex-end", flexWrap:"wrap", gap:14 }}>
                   <div>
-                    <div className="section-label" style={{ marginBottom:8, fontSize:13 }}>{statTab==="season" ? "SEASON 2026" : getMonthLabel(activeMonth)}</div>
+                    <div className="section-label" style={{ marginBottom:8, fontSize:13 }}>{season === "2027" ? "SEASON 2027" : statTab==="season" ? (season === "ALL" ? "ALL-TIME ARCHIVE" : "SEASON 2026") : getMonthLabel(activeMonth)}</div>
                     <div className="bebas" style={{ fontSize: isMobile?46:isTablet?58:68, color:T.text, lineHeight:0.88 }}>PLAYER <span style={{ color:T_RED }}>STATISTICS</span></div>
-                    <div style={{ fontSize:13, color:T.textDim, marginTop:10, letterSpacing:1 }}>↓ Click any player to view their full profile</div>
+                    <div style={{ fontSize:13, color:T.textDim, marginTop:10, letterSpacing:1 }}>{season === "2027" && played.filter(m => String(m.date || "").startsWith("2027")).length === 0 ? "Awaiting first 2027 fixture" : "↓ Click any player to view their full profile"}</div>
                   </div>
                   {/* Tab switcher */}
+                  {!(season === "2027" && played.filter(m => String(m.date || "").startsWith("2027")).length === 0) && (
                   <div style={{ position:"relative", display:"flex", background: themeMode==="dark" ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.06)", border:`1px solid ${T.border}`, padding:4, borderRadius:14, boxShadow:"inset 0 1px 3px rgba(0,0,0,0.3)" }}>
                     <div style={{ position:"absolute", top:4, bottom:4, left: statTab==="season" ? 4 : "calc(50% + 2px)", width:"calc(50% - 6px)", background:T_RED, borderRadius:10, transition:"all 0.35s cubic-bezier(0.16,1,0.3,1)", boxShadow:`0 4px 16px ${T_RED}66, inset 0 1px 0 rgba(255,255,255,0.3)`, zIndex:1 }} />
                     <button onClick={() => setStatTab("season")} className="bebas" style={{ position:"relative", zIndex:2, flex:1, background:"transparent", color:statTab==="season"?"#fff":T.textMuted, border:"none", padding:isMobile?"10px 16px":"12px 28px", fontSize:isMobile?14:16, cursor:"pointer", letterSpacing:2, transition:"color 0.25s" }}>
@@ -3213,12 +3219,31 @@ function AppShell() {
                       📅 MONTHLY LEADERS
                     </button>
                   </div>
+                  )}
                 </div>
               </div>
             </div>
 
             <div style={{ maxWidth:1100, margin:"0 auto", padding:`24px ${px} 0` }}>
-              {statTab === "month" ? (
+              {season === "2027" && played.filter(m => String(m.date || "").startsWith("2027")).length === 0 ? (
+                <div className="stat-card" style={{ padding: isMobile?"44px 22px":"68px 36px", textAlign:"center", marginTop:12 }}>
+                  <div className="bebas" style={{ fontSize:13, letterSpacing:3.5, color:kit.primary, marginBottom:10 }}>SEASON 2027 · COMING SOON</div>
+                  <div className="bebas" style={{ fontSize: isMobile?40:56, color:T.text, lineHeight:0.95, marginBottom:14 }}>
+                    NO 2027 STATS <span style={{ color:kit.primary }}>YET</span>
+                  </div>
+                  <p style={{ fontSize:14.5, color:T.textMuted, maxWidth:460, margin:"0 auto 26px", lineHeight:1.6 }}>
+                    Season 2027 starts with a clean slate. Goals, assists, defensive stats, monthly leaders, and milestones will appear automatically as soon as the first 2027 match is logged.
+                  </p>
+                  <div style={{ display:"flex", gap:10, justifyContent:"center", flexWrap:"wrap" }}>
+                    <button onClick={() => setSeason("2026")} className="btn-red" style={{ padding:"12px 24px", borderRadius:8, color:"#0a0d07" }}>
+                      VIEW 2026 STATS
+                    </button>
+                    <button onClick={() => setSeason("ALL")} className="btn-outline" style={{ padding:"12px 24px", borderRadius:8 }}>
+                      ALL-TIME STATS
+                    </button>
+                  </div>
+                </div>
+              ) : statTab === "month" ? (
                 <>
                   {/* Month Pills Selector */}
                   {availableMonths.length > 0 && (
@@ -3738,8 +3763,8 @@ function AppShell() {
                 ? <div style={{ textAlign:"center", padding:60, color:T.textDim }}><div style={{ fontSize:36, marginBottom:12, opacity:0.3 }}>📸</div>No photos yet.</div>
                 : <div style={{ columns: isMobile?"2 140px":isTablet?"3 180px":"4 200px", columnGap:6, maxWidth:1400, margin:"0 auto" }}>
                     {gal.map((g,i) => (
-                      <div key={g.id} className="gal-item" onClick={() => setLightbox(i)} style={{ animation:`fadeUp 0.4s ${(i%6)*0.05}s ease both` }}>
-                        <img src={g.url} alt="" />
+                      <div key={g.id || g.url || i} className="gal-item" onClick={() => setLightbox(i)}>
+                        <img src={g.url} alt="" loading="lazy" decoding="async" fetchpriority={i < 6 ? "high" : "low"} />
                         <div className="ov"><div className="bebas" style={{ color:"white", fontSize:14, letterSpacing:3 }}>VIEW</div></div>
                       </div>
                     ))}
@@ -3755,7 +3780,7 @@ function AppShell() {
             <div style={{ background:T.headerGrad, borderBottom:`1px solid ${T.border}`, padding:`${isMobile?"28px":isTablet?"36px":"50px"} ${px} ${isMobile?"20px":"32px"}`, position:"relative", overflow:"hidden" }}>
               <div style={{ position:"absolute", inset:0, backgroundImage:`repeating-linear-gradient(0deg,transparent,transparent 59px,${T.borderLight} 59px,${T.borderLight} 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,${T.borderLight} 59px,${T.borderLight} 60px)` }} />
               <div style={{ maxWidth:1100, margin:"0 auto", position:"relative", zIndex:1 }}>
-                <div className="section-label" style={{ marginBottom:8, fontSize:13 }}>CLUB BULLETIN · 2026</div>
+                <div className="section-label" style={{ marginBottom:8, fontSize:13 }}>CLUB BULLETIN · {season === "ALL" ? "ALL-TIME" : season}</div>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems: isMobile?"flex-start":"flex-end", flexWrap:"wrap", gap:12 }}>
                   <div className="bebas" style={{ fontSize: isMobile?46:isTablet?58:68, color:T.text, lineHeight:0.88 }}>NEWS & <span style={{ color:T_RED }}>TOURNAMENTS</span></div>
                   {/* Category Filter */}
@@ -3771,11 +3796,37 @@ function AppShell() {
             </div>
 
             <div style={{ maxWidth:1100, margin:"0 auto", padding:`28px ${px} 0` }}>
-              {newsList.filter(n => newsFltr === "All" || n.category === newsFltr).length === 0 ? (
-                <div style={{ textAlign:"center", padding:60, color:T.textDim }}>No announcements in this category yet.</div>
-              ) : (
+              {(() => {
+                const filteredNews = newsList.filter(n =>
+                  (season === "ALL" || (n.date && String(n.date).startsWith(season))) &&
+                  (newsFltr === "All" || n.category === newsFltr)
+                );
+                if (filteredNews.length === 0) {
+                  return season === "2027" ? (
+                    <div className="stat-card" style={{ padding: isMobile?"44px 22px":"68px 36px", textAlign:"center", marginTop:12 }}>
+                      <div className="bebas" style={{ fontSize:13, letterSpacing:3.5, color:kit.primary, marginBottom:10 }}>CLUB BULLETIN · 2027</div>
+                      <div className="bebas" style={{ fontSize: isMobile?40:56, color:T.text, lineHeight:0.95, marginBottom:14 }}>
+                        NO 2027 NEWS <span style={{ color:kit.primary }}>YET</span>
+                      </div>
+                      <p style={{ fontSize:14.5, color:T.textMuted, maxWidth:460, margin:"0 auto 26px", lineHeight:1.6 }}>
+                        New season announcements, match reports, and tournaments will appear here as soon as they are published.
+                      </p>
+                      <div style={{ display:"flex", gap:10, justifyContent:"center", flexWrap:"wrap" }}>
+                        <button onClick={() => setSeason("2026")} className="btn-red" style={{ padding:"12px 24px", borderRadius:8, color:"#0a0d07" }}>
+                          VIEW 2026 NEWS
+                        </button>
+                        <button onClick={() => setSeason("ALL")} className="btn-outline" style={{ padding:"12px 24px", borderRadius:8 }}>
+                          ALL-TIME NEWS
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ textAlign:"center", padding:60, color:T.textDim }}>No announcements in this category yet.</div>
+                  );
+                }
+                return (
                 <div style={{ display:"flex", flexDirection:"column", gap:24 }}>
-                  {newsList.filter(n => newsFltr === "All" || n.category === newsFltr).map((item, idx) => {
+                  {filteredNews.map((item, idx) => {
                  const isTournament = item.badge !== "OFFICIAL STATEMENT" && (item.category === "Tournament" || (item.teams && item.teams.length > 0));
                     const isLive = item.badge === "LIVE";
                     const isUpc = item.badge === "UPCOMING" || !item.badge;
@@ -3896,7 +3947,8 @@ function AppShell() {
                     );
                   })}
                 </div>
-              )}
+                );
+              })()}
             </div>
           </div>
         )}
@@ -3904,8 +3956,8 @@ function AppShell() {
 
       {/* Unified Season Switcher (switches BOTH season data AND kit theme together) */}
       <div style={{ position:"fixed", bottom:16, right:16, zIndex:999, display:"flex", alignItems:"center", gap:4, padding:5, borderRadius:30, background:"rgba(16,16,20,0.88)", backdropFilter:"blur(16px)", border:"1px solid rgba(255,255,255,0.18)", boxShadow:"0 12px 32px rgba(0,0,0,0.5)" }}>
-        {[["2026","2026",KIT_THEMES.red2026.primary],["2027","2027",KIT_THEMES.volt.primary],["ALL","ALL-TIME","#52525b"]].map(([val, lbl, col]) => (
-          <button key={val} onClick={() => setSeason(val)} className="bebas" style={{ background: season===val ? col : "transparent", color: season===val ? (val==="2027"?"#0a0a0a":"#fff") : "rgba(255,255,255,0.65)", border:"none", borderRadius:22, padding:"6px 13px", fontSize:11.5, letterSpacing:1.5, cursor:"pointer", transition:"all 0.2s" }}>
+        {[["2026","2026",KIT_THEMES.red2026.primary],["2027","2027",KIT_THEMES.volt.primary],["ALL","ALL-TIME",KIT_THEMES.alltime.primary]].map(([val, lbl, col]) => (
+          <button key={val} onClick={() => setSeason(val)} className="bebas" style={{ background: season===val ? col : "transparent", color: season===val ? (val==="2026"?"#fff":"#0a0a0a") : "rgba(255,255,255,0.65)", border:"none", borderRadius:22, padding:"6px 13px", fontSize:11.5, letterSpacing:1.5, cursor:"pointer", transition:"all 0.2s" }}>
             {lbl}
           </button>
         ))}

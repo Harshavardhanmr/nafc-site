@@ -1,5 +1,5 @@
 /* NAFC FC — Service Worker for PWA offline support */
-const CACHE = "nafc-v2";
+const CACHE = "nafc-v3";
 const PRECACHE = ["/logo.png", "/manifest.json"];
 
 self.addEventListener("install", e => {
@@ -20,24 +20,27 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  // Network first for HTML, JS bundles, and Firebase calls
+  // Network first for HTML, JS/CSS bundles, and Firebase calls
   if (
     e.request.mode === "navigate" ||
     e.request.url.includes("firestore") ||
     e.request.url.includes("firebase") ||
     e.request.url.endsWith(".html") ||
-    e.request.url.includes("/static/js/")
+    e.request.url.endsWith(".css") ||
+    e.request.url.includes("/static/")
   ) {
     e.respondWith(
       fetch(e.request).catch(() => caches.match(e.request))
     );
     return;
   }
-  // Cache first for images/media
+  // Cache first for images/media (only cache successful responses)
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request).then(response => {
-      const clone = response.clone();
-      caches.open(CACHE).then(c => c.put(e.request, clone));
+      if (response && response.ok) {
+        const clone = response.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone));
+      }
       return response;
     }))
   );
