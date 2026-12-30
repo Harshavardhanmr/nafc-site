@@ -2856,7 +2856,7 @@ function AppShell() {
                       <div style={{ background:pc, borderRadius:6, padding:"5px 16px" }}>
                         <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:13, color:"white", letterSpacing:3 }}>{sel.pos.toUpperCase()}</span>
                       </div>
-                      <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:13, color:"rgba(255,255,255,0.6)", letterSpacing:2.5 }}>NAFC · 2026</span>
+                      <span style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:13, color:"rgba(255,255,255,0.6)", letterSpacing:2.5 }}>NAFC · {season === "ALL" ? "ALL-TIME" : season}</span>
                     </div>
                     <div className="bebas" style={{ fontSize:isMobile?24:isTablet?28:34, color:pc, letterSpacing:4, lineHeight:1, marginBottom:6 }}>#{sel.jersey}</div>
                     <div className="bebas" style={{ fontSize: isMobile?"clamp(38px,9vw,54px)":isTablet?"clamp(48px,6vw,70px)":"clamp(58px,5vw,88px)", color:"#fff", lineHeight:0.9, letterSpacing:1.5, marginBottom:16 }}>{sel.name}</div>
@@ -2875,17 +2875,21 @@ function AppShell() {
                       </div>
                     )}
                     <div style={{ display:"flex", gap:0, background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.14)", borderRadius:12, overflow:"hidden" }}>
-                      {(isGK
-                        ?[["SAVES",sel.saves,"#60a5fa"],["CLEAN SHT",sel.cleanSheets,"#4ade80"],["APPS",sel.appearances,"rgba(255,255,255,0.85)"]]
-                        :(isDef && hasDefStats)
-                        ?[["BLOCKS",sel.blocks||0,"#60a5fa"],["INTERCEPT",sel.interceptions||0,"#38bdf8"],["CLEARANCES",sel.clearances||0,"#4ade80"],["APPS",sel.appearances,"rgba(255,255,255,0.85)"]]
-                        :[["GOALS",sel.goals,T_RED],["ASSISTS",sel.assists,"#fbbf24"],["APPS",sel.appearances,"rgba(255,255,255,0.85)"]]
-                      ).map(([l,v,c],idx,arr) => (
-                        <div key={l} style={{ flex:1, padding: isMobile?"14px 8px":"20px 16px", textAlign:"center", borderRight:idx<arr.length-1?"1px solid rgba(255,255,255,0.09)":"none", borderTop:`3px solid ${c}` }}>
-                          <div className="bebas" style={{ fontSize: isMobile?34:isTablet?40:48, color:c, lineHeight:1 }}>{v||0}</div>
-                          <div style={{ fontSize:12, letterSpacing:2.5, color:"rgba(255,255,255,0.7)", fontFamily:"'Bebas Neue',sans-serif", marginTop:6 }}>{l}</div>
-                        </div>
-                      ))}
+                      {(() => {
+                        const isClean2027P = season === "2027" && !played.some(m => String(m.date || "").startsWith("2027"));
+                        const z = v => isClean2027P ? 0 : (v || 0);
+                        return (isGK
+                          ?[["SAVES",z(sel.saves),"#60a5fa"],["CLEAN SHT",z(sel.cleanSheets),"#4ade80"],["APPS",z(sel.appearances),"rgba(255,255,255,0.85)"]]
+                          :(isDef && (isClean2027P || hasDefStats))
+                          ?[["BLOCKS",z(sel.blocks),"#60a5fa"],["INTERCEPT",z(sel.interceptions),"#38bdf8"],["CLEARANCES",z(sel.clearances),"#4ade80"],["APPS",z(sel.appearances),"rgba(255,255,255,0.85)"]]
+                          :[["GOALS",z(sel.goals),"#e8002d"],["ASSISTS",z(sel.assists),"#fbbf24"],["APPS",z(sel.appearances),"rgba(255,255,255,0.85)"]]
+                        ).map(([l,v,c],idx,arr) => (
+                          <div key={l} style={{ flex:1, padding: isMobile?"14px 8px":"20px 16px", textAlign:"center", borderRight:idx<arr.length-1?"1px solid rgba(255,255,255,0.09)":"none", borderTop:`3px solid ${c}` }}>
+                            <div className="bebas" style={{ fontSize: isMobile?34:isTablet?40:48, color:c, lineHeight:1 }}>{v||0}</div>
+                            <div style={{ fontSize:12, letterSpacing:2.5, color:"rgba(255,255,255,0.7)", fontFamily:"'Bebas Neue',sans-serif", marginTop:6 }}>{l}</div>
+                          </div>
+                        ));
+                      })()}
                     </div>
                   </div>
                 </div>
@@ -2913,7 +2917,7 @@ function AppShell() {
                 {/* Bottom bar (tablet + desktop) */}
                 {!isMobile && (
                   <div style={{ position:"absolute", bottom:0, left:0, right:0, zIndex:10, background:T.cardBg, borderTop:`1px solid ${T.border}`, display:"flex" }}>
-                    {[["POSITION",sel.pos],["JERSEY",`#${sel.jersey}`],["CLUB","NAFC"],["SEASON","2026"]].map(([l,v],i,arr) => (
+                    {[["POSITION",sel.pos],["JERSEY",`#${sel.jersey}`],["CLUB","NAFC"],["SEASON",season === "ALL" ? "ALL-TIME" : season]].map(([l,v],i,arr) => (
                       <div key={l} style={{ flex:1, padding: isTablet?"14px 18px":"18px 28px", borderRight:i<arr.length-1?`1px solid ${T.borderLight}`:"none" }}>
                         <div style={{ fontFamily:"'Bebas Neue',sans-serif", letterSpacing:3, fontSize:11, color:T.textDim, marginBottom:4 }}>{l}</div>
                         <div style={{ fontFamily:"'Bebas Neue',sans-serif", letterSpacing:2, fontSize:isTablet?15:18, color:l==="JERSEY"?pc:T.text, display:"flex", alignItems:"center", gap:8 }}>
@@ -2929,7 +2933,7 @@ function AppShell() {
               {/* Mobile info bar */}
               {isMobile && (
                 <div style={{ background:T.cardBg, borderTop:`1px solid ${T.border}`, display:"grid", gridTemplateColumns:"1fr 1fr" }}>
-                  {[["POSITION",sel.pos],["JERSEY",`#${sel.jersey}`],["CLUB","NAFC"],["SEASON","2026"]].map(([l,v],i) => (
+                  {[["POSITION",sel.pos],["JERSEY",`#${sel.jersey}`],["CLUB","NAFC"],["SEASON",season === "ALL" ? "ALL-TIME" : season]].map(([l,v],i) => (
                     <div key={l} style={{ padding:"14px 16px", borderRight:i%2===0?`1px solid ${T.borderLight}`:"none", borderBottom:i<2?`1px solid ${T.borderLight}`:"none" }}>
                       <div style={{ fontFamily:"'Bebas Neue',sans-serif", letterSpacing:2.5, fontSize:11, color:T.textDim, marginBottom:3 }}>{l}</div>
                       <div style={{ fontFamily:"'Bebas Neue',sans-serif", letterSpacing:2, fontSize:16, color:l==="JERSEY"?pc:T.text }}>{v}</div>
@@ -2941,6 +2945,26 @@ function AppShell() {
               {/* Stats section */}
               <div style={{ background:T.bg, padding: isMobile?`28px ${px} 40px`:`40px ${px} 56px` }}>
                 <div style={{ maxWidth:900, margin:"0 auto" }}>
+                  {season === "2027" && !played.some(m => String(m.date || "").startsWith("2027")) ? (
+                    <div className="stat-card" style={{ padding: isMobile?"44px 22px":"64px 36px", textAlign:"center" }}>
+                      <div className="bebas" style={{ fontSize:13, letterSpacing:3.5, color:kit.primary, marginBottom:10 }}>SEASON 2027 · COMING SOON</div>
+                      <div className="bebas" style={{ fontSize: isMobile?38:52, color:T.text, lineHeight:0.95, marginBottom:12 }}>
+                        NO 2027 STATS FOR <span style={{ color:kit.primary }}>{sel.name}</span>
+                      </div>
+                      <p style={{ fontSize:14.5, color:T.textMuted, maxWidth:460, margin:"0 auto 24px", lineHeight:1.6 }}>
+                        Player DNA, ratings, recent form, and milestones for 2027 will build automatically once the first 2027 match is logged.
+                      </p>
+                      <div style={{ display:"flex", gap:10, justifyContent:"center", flexWrap:"wrap" }}>
+                        <button onClick={() => setSeason("2026")} className="btn-red" style={{ padding:"12px 24px", borderRadius:8, color:"#0a0a0a" }}>
+                          VIEW 2026 PROFILE
+                        </button>
+                        <button onClick={() => setSeason("ALL")} className="btn-outline" style={{ padding:"12px 24px", borderRadius:8 }}>
+                          ALL-TIME PROFILE
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
                   {/* Apple-grade Player DNA Matrix */}
                   <PlayerDnaRadar player={sel} potMonthAwards={getPlayerPotMonthAwards(sel.id, sel.name)} pc={pc} isMobile={isMobile} totalSeasonMatches={played.length} />
 
@@ -3028,7 +3052,9 @@ function AppShell() {
                       </div>
                     ))}
                   </div>
-                  <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
+                    </>
+                  )}
+                  <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14, marginTop:season === "2027" && !played.some(m => String(m.date || "").startsWith("2027")) ? 32 : 0 }}>
                     <div style={{ width:3, height:18, background:T_RED, borderRadius:2 }} />
                     <div className="bebas" style={{ fontSize:16, color:T.text, letterSpacing:2 }}>OTHER SQUAD MEMBERS</div>
                   </div>
