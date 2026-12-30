@@ -664,8 +664,8 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
       ].filter(Boolean)
     },
     {
-      tag: "AVERAGES & DEFENSE", big: `${club.gfPerGame} GF / GM`, sub: "Consistent firepower across the calendar.", accent: "#38bdf8",
-      tiles: [["GA / GM", club.gaPerGame, "#fff"], ["CLEAN SHT", club.cleanSheets, "#4ade80"], ["5+ WINS", club.highScoringWins, "#fbbf24"]]
+      tag: "AVERAGES & DEFENSE", big: `${club.gfPerGame} GOALS / GAME`, sub: "Average goals scored per match in 2026.", accent: "#38bdf8",
+      tiles: [["CONCEDED / GAME", club.gaPerGame, "#fff"], ["CLEAN SHEETS", club.cleanSheets, "#4ade80"], ["5+ GOAL WINS", club.highScoringWins, "#fbbf24"]]
     },
     {
       tag: "HOTTEST RUN", big: `${club.maxWinStreak} IN A ROW`, sub: "Longest winning streak of 2026.", accent: "#4ade80",
@@ -734,10 +734,10 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
       sub: "Minimum 10 appearances.",
       accent: "#fbbf24",
       list: [
-        club.bestGpm && ["GOALS / GM", `${club.bestGpm.name} (${((club.bestGpm.goals||0)/club.bestGpm.appearances).toFixed(2)})`],
-        club.bestApm && ["ASSISTS / GM", `${club.bestApm.name} (${((club.bestApm.assists||0)/club.bestApm.appearances).toFixed(2)})`],
-        club.bestGapm && ["G+A / GM", `${club.bestGapm.name} (${(((club.bestGapm.goals||0)+(club.bestGapm.assists||0))/club.bestGapm.appearances).toFixed(2)})`],
-        club.bestDefpm && ["DEF / GM", `${club.bestDefpm.name} (${(((club.bestDefpm.blocks||0)+(club.bestDefpm.interceptions||0)+(club.bestDefpm.clearances||0))/club.bestDefpm.appearances).toFixed(2)})`]
+        club.bestGpm && ["GOALS / GAME", `${club.bestGpm.name} (${((club.bestGpm.goals||0)/club.bestGpm.appearances).toFixed(2)})`],
+        club.bestApm && ["ASSISTS / GAME", `${club.bestApm.name} (${((club.bestApm.assists||0)/club.bestApm.appearances).toFixed(2)})`],
+        club.bestGapm && ["G+A / GAME", `${club.bestGapm.name} (${(((club.bestGapm.goals||0)+(club.bestGapm.assists||0))/club.bestGapm.appearances).toFixed(2)})`],
+        club.bestDefpm && ["DEFENSE / GAME", `${club.bestDefpm.name} (${(((club.bestDefpm.blocks||0)+(club.bestDefpm.interceptions||0)+(club.bestDefpm.clearances||0))/club.bestDefpm.appearances).toFixed(2)})`]
       ].filter(Boolean)
     },
     ...(typeof getPlayerOvr === "function" ? (() => {
@@ -800,24 +800,24 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
         sub: p.pos === "Goalkeeper" ? "Commanding the box." : "Total direct goal contributions.",
         accent: "#38bdf8",
         tiles: p.pos === "Goalkeeper"
-          ? [["SAVES", p.saves || 0, "#38bdf8"], ["CLEAN SHT", p.cleanSheets || 0, "#4ade80"], ["POTM", p.potmCount || 0, "#fbbf24"]]
-          : [["GOALS", g, "#fb7185"], ["ASSISTS", a, "#fbbf24"], ["APPS", p.appearances || 0, "#fff"]]
+          ? [["SAVES", p.saves || 0, "#38bdf8"], ["CLEAN SHEETS", p.cleanSheets || 0, "#4ade80"], ["POTM", p.potmCount || 0, "#fbbf24"]]
+          : [["GOALS", g, "#fb7185"], ["ASSISTS", a, "#fbbf24"], ["MATCHES", p.appearances || 0, "#fff"]]
       },
       {
-        tag: "EFFICIENCY RATES", big: p.pos === "Goalkeeper" ? `${((Number(p.saves)||0)/apps).toFixed(1)} SVS/M` : `${((g + a) / apps).toFixed(2)} G+A/M`,
+        tag: "EFFICIENCY RATES", big: p.pos === "Goalkeeper" ? `${((Number(p.saves)||0)/apps).toFixed(1)} SAVES / GAME` : `${((g + a) / apps).toFixed(2)} G+A / GAME`,
         sub: "Average impact per match played.",
         accent: "#4ade80",
         tiles: p.pos === "Goalkeeper"
-          ? [["SAVES", p.saves || 0, "#38bdf8"], ["APPS", p.appearances || 0, "#fff"]]
-          : [["G / GM", (g / apps).toFixed(2), "#fb7185"], ["A / GM", (a / apps).toFixed(2), "#fbbf24"], ["GOAL %", `${goalShare}%`, "#4ade80"]]
+          ? [["SAVES", p.saves || 0, "#38bdf8"], ["MATCHES", p.appearances || 0, "#fff"]]
+          : [["GOALS / GAME", (g / apps).toFixed(2), "#fb7185"], ["ASSISTS / GAME", (a / apps).toFixed(2), "#fbbf24"], ["GOAL SHARE", `${goalShare}%`, "#4ade80"]]
       },
       {
         tag: p.pos === "Goalkeeper" ? "GOALKEEPING WORK" : "DEFENSIVE WORKRATE",
-        big: p.pos === "Goalkeeper" ? `${p.cleanSheets || 0} CLEAN SHT` : `${def} ACTIONS`,
+        big: p.pos === "Goalkeeper" ? `${p.cleanSheets || 0} CLEAN SHEETS` : `${def} ACTIONS`,
         sub: p.pos === "Goalkeeper" ? `${p.saves || 0} total saves recorded.` : "Blocks, interceptions & clearances logged.",
         accent: "#60a5fa",
         tiles: p.pos === "Goalkeeper"
-          ? [["SAVES", p.saves || 0, "#38bdf8"], ["CLEAN SHT", p.cleanSheets || 0, "#4ade80"]]
+          ? [["SAVES", p.saves || 0, "#38bdf8"], ["CLEAN SHEETS", p.cleanSheets || 0, "#4ade80"]]
           : [["BLK", blk, "#60a5fa"], ["INT", intc, "#38bdf8"], ["CLR", clr, "#4ade80"]]
       },
       {
@@ -908,25 +908,33 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
   return (
     <div style={{
       position:"fixed", inset:0, zIndex:10000,
-      background:"rgba(5,5,8,0.52)",
+      background:"rgba(5,5,8,0.62)",
       backdropFilter:"blur(6px)",
       WebkitBackdropFilter:"blur(6px)",
-      display:"flex", alignItems:"center", justifyContent:"center", padding:16
+      display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
+      gap:12, padding:"14px 14px 18px", boxSizing:"border-box"
     }}>
-      {/* Top Frosted Glass Switcher */}
+      {/* Top Frosted Glass Switcher Row (never overlaps card on any screen!) */}
       <div style={{
-        position:"fixed", top:16, left:"50%", transform:"translateX(-50%)", display:"flex", gap:4, zIndex:10002, padding:4, borderRadius:30,
-        background:"rgba(18,18,22,0.58)", backdropFilter:"blur(24px) saturate(160%)", WebkitBackdropFilter:"blur(24px) saturate(160%)",
-        border:"1px solid rgba(255,255,255,0.18)", boxShadow:"inset 0 1px 0 rgba(255,255,255,0.28)"
+        width:"100%", maxWidth:386, display:"flex", alignItems:"center", justifyContent:"space-between",
+        gap:10, flexShrink:0, zIndex:10002
       }}>
-        <button onClick={() => { setMode("club"); setSlideIdx(0); }} className="bebas" style={{ background: mode==="club" ? T_RED : "transparent", color:"#fff", border:"none", borderRadius:24, padding:"6px 18px", fontSize:13, letterSpacing:2, cursor:"pointer" }}>CLUB</button>
-        <button onClick={() => { setMode("player"); setSlideIdx(0); }} className="bebas" style={{ background: mode==="player" ? T_RED : "transparent", color:"#fff", border:"none", borderRadius:24, padding:"6px 18px", fontSize:13, letterSpacing:2, cursor:"pointer" }}>MY WRAPPED</button>
+        <div style={{ width:38, flexShrink:0 }} />
+        <div style={{
+          display:"flex", gap:4, padding:4, borderRadius:30,
+          background:"rgba(18,18,22,0.72)", backdropFilter:"blur(24px) saturate(160%)", WebkitBackdropFilter:"blur(24px) saturate(160%)",
+          border:"1px solid rgba(255,255,255,0.18)", boxShadow:"inset 0 1px 0 rgba(255,255,255,0.28)"
+        }}>
+          <button onClick={() => { setMode("club"); setSlideIdx(0); }} className="bebas" style={{ background: mode==="club" ? T_RED : "transparent", color:"#fff", border:"none", borderRadius:24, padding:"6px 18px", fontSize:13, letterSpacing:2, cursor:"pointer", whiteSpace:"nowrap", flexShrink:0 }}>CLUB</button>
+          <button onClick={() => { setMode("player"); setSlideIdx(0); }} className="bebas" style={{ background: mode==="player" ? T_RED : "transparent", color:"#fff", border:"none", borderRadius:24, padding:"6px 18px", fontSize:13, letterSpacing:2, cursor:"pointer", whiteSpace:"nowrap", flexShrink:0 }}>MY WRAPPED</button>
+        </div>
+        <button onClick={onClose} style={{
+          width:38, height:38, borderRadius:"50%", flexShrink:0,
+          background:"rgba(18,18,22,0.72)", backdropFilter:"blur(20px) saturate(160%)", WebkitBackdropFilter:"blur(20px) saturate(160%)",
+          border:"1px solid rgba(255,255,255,0.2)", boxShadow:"inset 0 1px 0 rgba(255,255,255,0.28)", color:"#fff", fontSize:16, cursor:"pointer",
+          display:"flex", alignItems:"center", justifyContent:"center"
+        }}>✕</button>
       </div>
-      <button onClick={onClose} style={{
-        position:"fixed", top:16, right:16, zIndex:10002, width:38, height:38, borderRadius:"50%",
-        background:"rgba(18,18,22,0.58)", backdropFilter:"blur(20px) saturate(160%)", WebkitBackdropFilter:"blur(20px) saturate(160%)",
-        border:"1px solid rgba(255,255,255,0.2)", boxShadow:"inset 0 1px 0 rgba(255,255,255,0.28)", color:"#fff", fontSize:16, cursor:"pointer"
-      }}>✕</button>
 
       {/* Clean Dark Frosted Glass Story Card (real site/huddle photo shows subtly through!) */}
       <style>{`
@@ -939,8 +947,10 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
           to { width: 100%; }
         }
         .w-anim { opacity: 0; animation: wrappedRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .wrapped-tap-clean, .wrapped-tap-clean * { -webkit-tap-highlight-color: transparent; outline: none; }
       `}</style>
       <div
+        className="wrapped-tap-clean"
         onPointerDown={() => setPaused(true)}
         onPointerUp={() => setPaused(false)}
         onPointerLeave={() => setPaused(false)}
@@ -953,8 +963,9 @@ export default function Wrapped2026({ plrs = [], played = [], heroURL = "/huddle
         style={{
           width: "100%",
           maxWidth: 386,
-          aspectRatio: "9 / 15.5",
-          maxHeight: "82vh",
+          flex: 1,
+          minHeight: 0,
+          maxHeight: "min(680px, calc(100dvh - 88px))",
           borderRadius: 28,
           background: "linear-gradient(155deg, rgba(24,24,28,0.58) 0%, rgba(12,12,16,0.48) 100%)",
           backdropFilter: "blur(26px) saturate(155%)",
