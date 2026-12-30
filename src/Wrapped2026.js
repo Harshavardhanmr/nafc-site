@@ -175,7 +175,7 @@ async function generateWrappedPoster({ mode, club, player, personalBest, heroURL
           let dw = boxW, dh = heroH;
           if (imgAspect > boxW / heroH) dw = dh * imgAspect;
           else dh = dw / imgAspect;
-          ctx.drawImage(im, W / 2 - dw / 2, 72 + (heroH - dh) * (mode === "player" ? 0.25 : 0.45), dw, dh);
+          ctx.drawImage(im, W / 2 - dw / 2, 72 + (heroH - dh) * (mode === "player" ? 0.48 : 0.45), dw, dh);
 
           // Dramatic luxury dark obsidian vignette fade
           const fade = ctx.createLinearGradient(0, 72, 0, 72 + heroH);
@@ -334,8 +334,10 @@ async function generateWrappedPoster({ mode, club, player, personalBest, heroURL
     ctx.font = "700 128px 'Bebas Neue', Impact, sans-serif";
     ctx.fillText(player.jersey ? `${displayName}  #${player.jersey}` : displayName, W / 2, nameY);
 
-    // Royal Gold Role Pill
-    const roleLabel = `${player.pos.toUpperCase()}  ·  ${role.toUpperCase()}`;
+    // Royal Gold Role Pill (avoid repeating position word like "FORWARD · COMPLETE FORWARD")
+    const posUp = String(player.pos || "").toUpperCase();
+    const roleUp = role.toUpperCase();
+    const roleLabel = (!posUp || roleUp.includes(posUp)) ? roleUp : `${posUp}  ·  ${roleUp}`;
     ctx.font = "700 24px 'DM Sans', sans-serif";
     const pillW = Math.min(820, Math.max(400, ctx.measureText(roleLabel).width + 78));
     ctx.fillStyle = "rgba(7,7,9,0.78)";
