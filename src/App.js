@@ -1952,6 +1952,11 @@ function AppShell() {
     }
   });
 
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", themeMode === "dark" ? "#060606" : "#f5f5f5");
+  }, [themeMode, kitId]);
+
   const toggleTheme = () => {
     setThemeMode((prev) => {
       const next = prev === "dark" ? "light" : "dark";
@@ -2277,7 +2282,7 @@ function AppShell() {
         .pcard-wrap:hover .pcard::before{left:160%;}
         .pcard:hover .pcard-glow{opacity:1;}
         .pcard-glow{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(to right,${kit.primary},${kit.accent},${kit.primary});opacity:0;transition:opacity 0.3s;}
-        .stat-card{background:${kitId==="volt"?"linear-gradient(155deg, rgba(22,30,16,0.92) 0%, rgba(12,16,10,0.95) 100%)":T.cardBg};border:1px solid ${kitId==="volt"?"rgba(132,204,22,0.22)":T.border};border-radius:${kitId==="volt"?"20px":"16px"};overflow:hidden;transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;box-shadow:${kitId==="volt"?"0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.09)":"0 2px 12px rgba(0,0,0,0.2)"};}
+        .stat-card{background:${kitId==="volt"?(themeMode==="dark"?"linear-gradient(155deg, rgba(22,30,16,0.92) 0%, rgba(12,16,10,0.95) 100%)":"linear-gradient(155deg, #f4fce3 0%, #ffffff 100%)"):T.cardBg};border:1px solid ${kitId==="volt"?(themeMode==="dark"?"rgba(132,204,22,0.22)":"rgba(101,163,13,0.32)"):T.border};border-radius:${kitId==="volt"?"20px":"16px"};overflow:hidden;transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;box-shadow:${kitId==="volt"?(themeMode==="dark"?"0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.09)":"0 8px 28px rgba(101,163,13,0.12), inset 0 1px 0 rgba(255,255,255,0.8)"):"0 2px 12px rgba(0,0,0,0.2)"};}
         .stat-card:hover{border-color:${kit.primary}66;transform:translateY(-3px);box-shadow:0 12px 40px ${kit.glow};}
         .gal-item{break-inside:avoid;margin-bottom:6px;cursor:zoom-in;position:relative;border-radius:6px;overflow:hidden;background:${T.subtleBg};min-height:120px;content-visibility:auto;contain-intrinsic-size:0 220px;}
         .gal-item img{width:100%;display:block;transition:transform 0.4s cubic-bezier(0.23,1,0.32,1);}
@@ -2294,7 +2299,7 @@ function AppShell() {
         .lb-row:last-child{border-bottom:none;}
         .profile-stat-box{background:${T.cardBg};border:1px solid ${T.border};border-radius:14px;padding:20px 14px;text-align:center;transition:all 0.25s;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
         .profile-stat-box:hover{background:${T.bg2};border-color:rgba(232,0,45,0.45);transform:translateY(-2px);}
-        .fx-timeline-card{background:${kitId==="volt"?"linear-gradient(155deg, rgba(22,30,16,0.92) 0%, rgba(12,16,10,0.95) 100%)":T.cardBg};border-radius:${kitId==="volt"?"18px":"16px"};overflow:hidden;cursor:pointer;transition:transform 0.25s cubic-bezier(0.23,1,0.32,1),box-shadow 0.25s,border-color 0.25s;box-shadow:${kitId==="volt"?"0 8px 24px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08)":"0 2px 12px rgba(0,0,0,0.15)"};border:1px solid ${kitId==="volt"?"rgba(132,204,22,0.2)":T.border};content-visibility:auto;contain-intrinsic-size:0 120px;}
+        .fx-timeline-card{background:${kitId==="volt"?(themeMode==="dark"?"linear-gradient(155deg, rgba(22,30,16,0.92) 0%, rgba(12,16,10,0.95) 100%)":"linear-gradient(155deg, #f4fce3 0%, #ffffff 100%)"):T.cardBg};border-radius:${kitId==="volt"?"18px":"16px"};overflow:hidden;cursor:pointer;transition:transform 0.25s cubic-bezier(0.23,1,0.32,1),box-shadow 0.25s,border-color 0.25s;box-shadow:${kitId==="volt"?(themeMode==="dark"?"0 8px 24px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08)":"0 6px 20px rgba(101,163,13,0.10), inset 0 1px 0 rgba(255,255,255,0.8)"):"0 2px 12px rgba(0,0,0,0.15)"};border:1px solid ${kitId==="volt"?(themeMode==="dark"?"rgba(132,204,22,0.2)":"rgba(101,163,13,0.28)"):T.border};content-visibility:auto;contain-intrinsic-size:0 120px;}
         .fx-timeline-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px ${kit.glow};border-color:${kit.primary}80;}
         .mobile-nav-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:190;backdrop-filter:blur(4px);}
         .mobile-nav-drawer{position:fixed;top:0;right:0;bottom:0;width:280px;background:${T.cardBg};border-left:1px solid ${T.border};z-index:191;padding:24px;display:flex;flex-direction:column;gap:8px;box-shadow:-8px 0 40px rgba(0,0,0,0.5);animation:slideInRight 0.3s ease;}
@@ -2447,8 +2452,9 @@ function AppShell() {
               <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:`linear-gradient(90deg,${kit.primary},${kit.accent},transparent)` }} />
               <div style={{ position:"absolute", bottom: isMobile?"18%":"14%", left:px, right: isMobile ? px : "auto", zIndex:4, animation:"fadeUp 0.9s ease forwards" }}>
                 {/* Apple TV-style Matchday Banner */}
-                {played.length > 0 && (() => {
-                  const latestMatch = [...played].sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+                {(() => {
+                  const sPlayedHero = played.filter(m => season === "ALL" || (m.date && String(m.date).startsWith(season)));
+                  const latestMatch = [...sPlayedHero].sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
                   if (!latestMatch) return null;
                   const nScore = latestMatch.nafcScore ?? latestMatch.goalsFor ?? 0;
                   const oScore = latestMatch.opponentScore ?? latestMatch.goalsAgainst ?? 0;
@@ -2479,7 +2485,9 @@ function AppShell() {
                 <div style={{ display:"flex", gap:12, marginTop:28, flexWrap:"wrap" }}>
                   <button onClick={() => go("Players")} className="btn-red bebas" style={{ padding: isMobile?"12px 28px":"14px 38px", fontSize:14, borderRadius:6 }}>MEET THE SQUAD</button>
                   <button onClick={() => go("Fixtures")} className="btn-outline bebas" style={{ padding: isMobile?"12px 28px":"14px 38px", fontSize:14, borderRadius:6 }}>FIXTURES</button>
-                  <button onClick={() => setShowWrapped(true)} className="bebas" style={{ padding: isMobile?"12px 24px":"14px 32px", fontSize:14, borderRadius:6, background:"linear-gradient(135deg, #d97706 0%, #E8002D 100%)", color:"#fff", border:"none", cursor:"pointer", letterSpacing:2.5, boxShadow:"0 8px 24px rgba(232,0,45,0.35)" }}>✨ 2026 WRAPPED</button>
+                  {season !== "2027" && (
+                    <button onClick={() => setShowWrapped(true)} className="bebas" style={{ padding: isMobile?"12px 24px":"14px 32px", fontSize:14, borderRadius:6, background:"linear-gradient(135deg, #d97706 0%, #E8002D 100%)", color:"#fff", border:"none", cursor:"pointer", letterSpacing:2.5, boxShadow:"0 8px 24px rgba(232,0,45,0.35)" }}>✨ 2026 WRAPPED</button>
+                  )}
                 </div>
               </div>
             </div>
@@ -3948,7 +3956,7 @@ function AppShell() {
 
                           {/* Content paragraph */}
                           {item.content && (
-                            <div style={{ borderTop:`1px solid ${T.borderLight}`, paddingTop:16, marginTop:16, color:T.textMuted, fontSize:15, lineHeight:1.8 }}>
+                            <div style={{ borderTop:`1px solid ${T.borderLight}`, paddingTop:16, marginTop:16, color:T.textMuted, fontSize:15, lineHeight:1.8, whiteSpace:"pre-line" }}>
                               {item.content}
                             </div>
                           )}
