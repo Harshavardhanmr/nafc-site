@@ -1918,7 +1918,7 @@ function AppShell() {
   const [compareModal, setCompareModal] = useState(null);
   const [showPotmRules, setShowPotmRules] = useState(false);
   const [showWrapped, setShowWrapped] = useState(false);
-  const [season, setSeason] = useState("2026");
+  const [season, setSeason] = useState(() => (new Date().getFullYear() >= 2027 ? "2027" : "2026"));
   const kitId = season === "2027" ? "volt" : season === "ALL" ? "alltime" : "red2026";
   const kit = KIT_THEMES[kitId] || KIT_THEMES.red2026;
   // Dynamically retheme all AppShell accents with the active season (2026 Red ↔ 2027 Volt)
